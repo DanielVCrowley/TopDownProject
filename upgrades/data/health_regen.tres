@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbillityUpgrade" load_steps=2 format=3 uid="uid://buoc3e5xpw8ci"]
+
+[ext_resource type="Script" uid="uid://0tws8sqef5o0" path="res://upgrades/abillity_upgrade.gd" id="1_3x0r4"]
+
+[resource]
+script = ExtResource("1_3x0r4")
+id = "health"
+name = "Health"
+max_quantity = 6
+description = "Upgrades health"
+level_descriptions = Array[String](["Max health +10%", "Health regen +1", "Damage resistance +10%", "Max health +10%", "Health regen +1", "Damage resistance +10%"])

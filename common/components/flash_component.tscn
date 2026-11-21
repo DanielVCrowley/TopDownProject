@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3 uid="uid://cwajpey3fqxvl"]
+
+[ext_resource type="Script" uid="uid://bw2onao8flrim" path="res://common/components/flash_component.gd" id="1_k8b1o"]
+[ext_resource type="Material" uid="uid://ddelwacoj0bx6" path="res://common/components/flash_material.tres" id="2_molsj"]
+
+[node name="FlashComponent" type="Node"]
+script = ExtResource("1_k8b1o")
+flash_material = ExtResource("2_molsj")

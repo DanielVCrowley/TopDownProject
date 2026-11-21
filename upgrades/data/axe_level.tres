@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbillityUpgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://0tws8sqef5o0" path="res://upgrades/abillity_upgrade.gd" id="1_axe"]
+
+[resource]
+script = ExtResource("1_axe")
+id = "axe_level"
+name = "Axe"
+max_quantity = 6
+description = "Upgrades the axe"
+level_descriptions = Array[String](["Spawns 2 axes
+Damage +10%, cooldown -5%, size +3%, range +7%", "Axes last 0.7 sec longer
+Damage +10%, cooldown -5%, size +3%, range +7%", "Spawns 3 axes
+Damage +10%, cooldown -5%, size +3%, range +7%", "Damage +25%
+Cooldown -5%, size +3%, range +7%", "Spawns 4 axes
+Damage +10%, cooldown -5%, size +3%, range +7%", "Axes last 0.7 sec longer
+Damage +10%, cooldown -5%, size +3%, range +7%"])

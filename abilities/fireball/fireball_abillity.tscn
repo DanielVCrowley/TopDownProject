@@ -1,0 +1,189 @@
+[gd_scene load_steps=27 format=3 uid="uid://8ii8sgb1sbc"]
+
+[ext_resource type="Script" uid="uid://bhkn2wkiavthv" path="res://abilities/fireball/fireball_abillity.gd" id="1_u2443"]
+[ext_resource type="Script" uid="uid://cj32lsr3ssyc8" path="res://common/components/hit_box_component.gd" id="49_0c1xq"]
+[ext_resource type="Texture2D" path="res://abilities/fireball/sprites/fireball_flight.png" id="fb_flight"]
+[ext_resource type="Texture2D" path="res://abilities/fireball/sprites/fireball_explosion.png" id="fb_explosion"]
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_flight_0"]
+atlas = ExtResource("fb_flight")
+region = Rect2(0, 0, 32, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_flight_1"]
+atlas = ExtResource("fb_flight")
+region = Rect2(32, 0, 32, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_flight_2"]
+atlas = ExtResource("fb_flight")
+region = Rect2(64, 0, 32, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_flight_3"]
+atlas = ExtResource("fb_flight")
+region = Rect2(96, 0, 32, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_flight_4"]
+atlas = ExtResource("fb_flight")
+region = Rect2(128, 0, 32, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_flight_5"]
+atlas = ExtResource("fb_flight")
+region = Rect2(160, 0, 32, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_flight_6"]
+atlas = ExtResource("fb_flight")
+region = Rect2(192, 0, 32, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_flight_7"]
+atlas = ExtResource("fb_flight")
+region = Rect2(224, 0, 32, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_explosion_0"]
+atlas = ExtResource("fb_explosion")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_explosion_1"]
+atlas = ExtResource("fb_explosion")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_explosion_2"]
+atlas = ExtResource("fb_explosion")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_explosion_3"]
+atlas = ExtResource("fb_explosion")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_explosion_4"]
+atlas = ExtResource("fb_explosion")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_explosion_5"]
+atlas = ExtResource("fb_explosion")
+region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_explosion_6"]
+atlas = ExtResource("fb_explosion")
+region = Rect2(768, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_explosion_7"]
+atlas = ExtResource("fb_explosion")
+region = Rect2(896, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_explosion_8"]
+atlas = ExtResource("fb_explosion")
+region = Rect2(1024, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_explosion_9"]
+atlas = ExtResource("fb_explosion")
+region = Rect2(1152, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="Atlas_fb_explosion_10"]
+atlas = ExtResource("fb_explosion")
+region = Rect2(1280, 0, 128, 128)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_wrouw"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_flight_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_flight_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_flight_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_flight_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_flight_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_flight_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_flight_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_flight_7")
+}],
+"loop": true,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_explosion_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_explosion_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_explosion_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_explosion_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_explosion_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_explosion_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_explosion_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_explosion_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_explosion_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_explosion_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_fb_explosion_10")
+}],
+"loop": false,
+"name": &"explosion",
+"speed": 16.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_u2443"]
+radius = 62.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_3qleb"]
+radius = 12.0
+
+[node name="Fireball_abillity" type="Node2D"]
+script = ExtResource("1_u2443")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_wrouw")
+animation = &"attack"
+autoplay = "attack"
+offset = Vector2(0, -17)
+
+[node name="HitBoxComponent" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 5
+script = ExtResource("49_0c1xq")
+metadata/_custom_type_script = "uid://cj32lsr3ssyc8"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBoxComponent"]
+position = Vector2(0, -10)
+shape = SubResource("CircleShape2D_u2443")
+disabled = true
+
+[node name="HurtBoxComponent" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBoxComponent"]
+position = Vector2(0, -10)
+shape = SubResource("CircleShape2D_3qleb")
+
+[connection signal="body_entered" from="HitBoxComponent" to="." method="_on_hit_box_component_body_entered"]
+[connection signal="body_entered" from="HurtBoxComponent" to="." method="_on_hurt_box_component_body_entered"]

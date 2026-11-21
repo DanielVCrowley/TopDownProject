@@ -1,0 +1,70 @@
+[gd_scene load_steps=8 format=3 uid="uid://c62rlgc0iobnx"]
+
+[ext_resource type="Script" uid="uid://cwbfsd5v6ae63" path="res://abilities/axe/axe_abillity.gd" id="1_qxaew"]
+[ext_resource type="Texture2D" uid="uid://dcwpsl6r52hdb" path="res://abilities/axe/axe.png" id="1_xqouj"]
+[ext_resource type="Script" uid="uid://cj32lsr3ssyc8" path="res://common/components/hit_box_component.gd" id="3_q1gqc"]
+
+[sub_resource type="Animation" id="Animation_010ji"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_q1gqc"]
+resource_name = "Rotation"
+length = 0.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 6.283185307179586]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_5t0yu"]
+_data = {
+&"RESET": SubResource("Animation_010ji"),
+&"Rotation": SubResource("Animation_q1gqc")
+}
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_010ji"]
+radius = 19.0
+
+[node name="AxeAbillity" type="Node2D"]
+script = ExtResource("1_qxaew")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_5t0yu")
+}
+autoplay = "Rotation"
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -9.536743e-07)
+texture = ExtResource("1_xqouj")
+offset = Vector2(6, 0)
+
+[node name="HitBoxComponent" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 5
+script = ExtResource("3_q1gqc")
+metadata/_custom_type_script = "uid://cj32lsr3ssyc8"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBoxComponent"]
+position = Vector2(4, -1)
+shape = SubResource("CircleShape2D_010ji")

@@ -1,0 +1,56 @@
+[gd_scene load_steps=14 format=3 uid="uid://brflsu6dp0ydk"]
+
+[ext_resource type="Script" uid="uid://1e6fj7ihubo2" path="res://levels/dungeon/level.gd" id="1_qqkm6"]
+[ext_resource type="PackedScene" uid="uid://cs82148ycovgb" path="res://ui/hud/arena_time_ui.tscn" id="1_rereq"]
+[ext_resource type="PackedScene" uid="uid://4r287k8t7064" path="res://managers/enemy_spawner/enemy_spawner.tscn" id="1_x20r8"]
+[ext_resource type="PackedScene" uid="uid://cxhiu1hpohkhp" path="res://ui/end_screen/end_screen.tscn" id="2_3nb5q"]
+[ext_resource type="PackedScene" uid="uid://74eovd4pnwfe" path="res://managers/arena_time_manager.tscn" id="2_k1goc"]
+[ext_resource type="PackedScene" uid="uid://5fe1tayqb1hq" path="res://ui/hud/expirience_bar.tscn" id="2_pwhjf"]
+[ext_resource type="PackedScene" uid="uid://bjelplnfjfmr0" path="res://entities/player/player.tscn" id="2_rxcpp"]
+[ext_resource type="PackedScene" uid="uid://c4lys55tuvdx6" path="res://managers/expirience_manager.tscn" id="3_sseyr"]
+[ext_resource type="PackedScene" uid="uid://dfo7rllfiguw" path="res://upgrades/upgrade_manager.tscn" id="6_mrpwd"]
+[ext_resource type="PackedScene" uid="uid://bv1s3vy2o1kwm" path="res://levels/dungeon/map_generator.tscn" id="10_qqkm6"]
+[ext_resource type="Script" uid="uid://np1hvw5o6soe" path="res://levels/dungeon/camera_2d.gd" id="11_m20ue"]
+[ext_resource type="PackedScene" uid="uid://ib7gunqb0pl2" path="res://ui/hud/vignette.tscn" id="13_3nb5q"]
+[ext_resource type="PackedScene" path="res://ui/hud/weapon_hud.tscn" id="14_whud"]
+
+[node name="Level" type="Node"]
+script = ExtResource("1_qqkm6")
+end_screen_scene = ExtResource("2_3nb5q")
+
+[node name="Vignette" parent="." instance=ExtResource("13_3nb5q")]
+
+[node name="ArenaTimeUI" parent="." node_paths=PackedStringArray("arena_time_manager") instance=ExtResource("1_rereq")]
+arena_time_manager = NodePath("../ArenaTimeManager")
+
+[node name="WeaponHUD" parent="." instance=ExtResource("14_whud")]
+
+[node name="ExpirienceBar" parent="." node_paths=PackedStringArray("expirience_manager") instance=ExtResource("2_pwhjf")]
+expirience_manager = NodePath("../Expirience_manager")
+
+[node name="ArenaTimeManager" parent="." instance=ExtResource("2_k1goc")]
+
+[node name="Expirience_manager" parent="." instance=ExtResource("3_sseyr")]
+
+[node name="EnemySpawner" parent="." node_paths=PackedStringArray("arena_time_manager", "experience_manager", "map_generator") instance=ExtResource("1_x20r8")]
+arena_time_manager = NodePath("../ArenaTimeManager")
+experience_manager = NodePath("../Expirience_manager")
+map_generator = NodePath("../MapGenerator")
+
+[node name="UpgradeManager" parent="." node_paths=PackedStringArray("experience_manager") instance=ExtResource("6_mrpwd")]
+experience_manager = NodePath("../Expirience_manager")
+
+[node name="MapGenerator" parent="." instance=ExtResource("10_qqkm6")]
+
+[node name="BackLayer" type="Node2D" parent="." groups=["BackLayer"]]
+y_sort_enabled = true
+
+[node name="Player" parent="BackLayer" instance=ExtResource("2_rxcpp")]
+unique_name_in_owner = true
+position = Vector2(207, 174)
+
+[node name="FrontLayer" type="Node2D" parent="." groups=["FrontLayer"]]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(0.8, 0.8)
+script = ExtResource("11_m20ue")

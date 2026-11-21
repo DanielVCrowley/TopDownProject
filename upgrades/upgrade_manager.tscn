@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3 uid="uid://dfo7rllfiguw"]
+
+[ext_resource type="Script" uid="uid://ds8fun35ynnyg" path="res://upgrades/upgrade_manager.gd" id="1_yjgsb"]
+[ext_resource type="PackedScene" uid="uid://b72cq4lvu40sx" path="res://ui/upgrade_screen/upgrade_screen.tscn" id="2_dbncq"]
+
+[node name="UpgradeManager" type="Node"]
+script = ExtResource("1_yjgsb")
+upgrade_screen_scene = ExtResource("2_dbncq")

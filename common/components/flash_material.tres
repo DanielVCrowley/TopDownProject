@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://ddelwacoj0bx6"]
+
+[ext_resource type="Shader" uid="uid://qqf40650f1jr" path="res://common/components/flash_component.gdshader" id="1_sr8q7"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1_sr8q7")
+shader_parameter/percent = 0.0

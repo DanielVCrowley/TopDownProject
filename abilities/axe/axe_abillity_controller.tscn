@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3 uid="uid://by7fgqiyd4d7d"]
+
+[ext_resource type="Script" uid="uid://rci0br4g7sal" path="res://abilities/axe/axe_abillity_controller.gd" id="1_tnuyl"]
+[ext_resource type="PackedScene" uid="uid://c62rlgc0iobnx" path="res://abilities/axe/axe_abillity.tscn" id="2_sf21u"]
+
+[node name="AxeAbillityController" type="Node"]
+script = ExtResource("1_tnuyl")
+axe_abillity_scene = ExtResource("2_sf21u")
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 7.0
+autostart = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

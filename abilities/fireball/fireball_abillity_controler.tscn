@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3 uid="uid://bwuyoakvq28t5"]
+
+[ext_resource type="Script" uid="uid://b41sdwbi7cx3s" path="res://abilities/fireball/fireball_abillity_controler.gd" id="1_7gqm4"]
+[ext_resource type="PackedScene" uid="uid://8ii8sgb1sbc" path="res://abilities/fireball/fireball_abillity.tscn" id="2_aqutn"]
+
+[node name="fireball_abillity_controler" type="Node"]
+script = ExtResource("1_7gqm4")
+fireball_abillity = ExtResource("2_aqutn")
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 4.0
+autostart = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

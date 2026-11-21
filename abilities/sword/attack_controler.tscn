@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3 uid="uid://b1kje1pedrou2"]
+
+[ext_resource type="Script" uid="uid://c8ybosnmaaski" path="res://abilities/sword/attack_controler.gd" id="1_7rsdx"]
+[ext_resource type="PackedScene" path="res://abilities/sword/sword_projectile.tscn" id="2_sword"]
+
+[node name="AttackControler" type="Node"]
+script = ExtResource("1_7rsdx")
+attack_abillity = ExtResource("2_sword")
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 2.0
+one_shot = true

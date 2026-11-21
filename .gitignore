@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Неиспользуемые файлы проекта (Godot их тоже не видит — в папке .gdignore)
+/_unused/
+
+# Локальные настройки Claude Code
+/.claude/

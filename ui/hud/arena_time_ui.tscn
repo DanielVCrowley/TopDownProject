@@ -1,0 +1,27 @@
+[gd_scene load_steps=2 format=3 uid="uid://cs82148ycovgb"]
+
+[ext_resource type="Script" uid="uid://c6vlxcagg04ty" path="res://ui/hud/arena_time_ui.gd" id="1_oombq"]
+
+[node name="ArenaTimeUI" type="CanvasLayer"]
+script = ExtResource("1_oombq")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 8
+
+[node name="Label" type="Label" parent="MarginContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+text = "Timer"

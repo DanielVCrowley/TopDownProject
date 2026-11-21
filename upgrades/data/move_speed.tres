@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AbillityUpgrade" load_steps=2 format=3 uid="uid://dtebq74djgjbs"]
+
+[ext_resource type="Script" uid="uid://0tws8sqef5o0" path="res://upgrades/abillity_upgrade.gd" id="1_dd12v"]
+
+[resource]
+script = ExtResource("1_dd12v")
+id = "move_speed"
+name = "Move Speed"
+max_quantity = 6
+description = "Movement speed +10%
+Stamina +10%, stamina regen +10%"
+level_descriptions = Array[String](["Movement speed +10%
+Stamina +10%, stamina regen +10%", "Movement speed +10%
+Stamina +10%, stamina regen +10%", "Movement speed +10%
+Stamina +10%, stamina regen +10%", "Movement speed +10%
+Stamina +10%, stamina regen +10%", "Movement speed +10%
+Stamina +10%, stamina regen +10%", "Movement speed +10%
+Stamina +10%, stamina regen +10%"])

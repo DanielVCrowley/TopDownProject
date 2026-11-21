@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbillityUpgrade" load_steps=2 format=3 uid="uid://c80k1sl6i8p2m"]
+
+[ext_resource type="Script" uid="uid://0tws8sqef5o0" path="res://upgrades/abillity_upgrade.gd" id="1_sword"]
+
+[resource]
+script = ExtResource("1_sword")
+id = "sword_level"
+name = "Sword"
+max_quantity = 6
+description = "Upgrades the sword"
+level_descriptions = Array[String](["Throws 2 swords
+Damage +10%, cooldown -5%, size +3%, range +7%", "Swords pierce 1 more enemy
+Damage +10%, cooldown -5%, size +3%, range +7%", "Throws 3 swords
+Damage +10%, cooldown -5%, size +3%, range +7%", "Damage +25%
+Cooldown -5%, size +3%, range +7%", "Throws 4 swords
+Damage +10%, cooldown -5%, size +3%, range +7%", "Swords pierce 1 more enemy
+Damage +10%, cooldown -5%, size +3%, range +7%"])

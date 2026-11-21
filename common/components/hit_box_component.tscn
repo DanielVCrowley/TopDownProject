@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://cv530on77vkm"]
+
+[ext_resource type="Script" uid="uid://cj32lsr3ssyc8" path="res://common/components/hit_box_component.gd" id="1_ldkkb"]
+
+[node name="HitBoxComponent" type="Area2D"]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("1_ldkkb")

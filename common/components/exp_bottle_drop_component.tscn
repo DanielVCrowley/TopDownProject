@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://psxt6sxxxqco"]
+
+[ext_resource type="Script" uid="uid://bqx447f2xpohp" path="res://common/components/exp_bottle_drop_component.gd" id="1_qy7u4"]
+
+[node name="ExpBottleDropComponent" type="Node"]
+script = ExtResource("1_qy7u4")

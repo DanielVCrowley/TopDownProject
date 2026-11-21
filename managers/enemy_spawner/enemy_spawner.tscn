@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3 uid="uid://4r287k8t7064"]
+
+[ext_resource type="Script" uid="uid://dbg6cxh1m6afk" path="res://managers/enemy_spawner/enemy_spawner.gd" id="1_p7j8v"]
+[ext_resource type="PackedScene" uid="uid://e1oybcqfbjrl" path="res://entities/enemies/flying_eye/flying_eye.tscn" id="2_4yktm"]
+[ext_resource type="PackedScene" uid="uid://b10xvwyifoxkf" path="res://entities/enemies/skeleton/skeleton.tscn" id="3_7cevt"]
+[ext_resource type="PackedScene" path="res://entities/enemies/evil_wizard/evil_wizard.tscn" id="4_wizard"]
+
+[node name="EnemySpawner" type="Node"]
+script = ExtResource("1_p7j8v")
+flying_eye_scene = ExtResource("2_4yktm")
+sceleton_scene = ExtResource("3_7cevt")
+mini_boss_scene = ExtResource("4_wizard")
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 0.7
+autostart = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

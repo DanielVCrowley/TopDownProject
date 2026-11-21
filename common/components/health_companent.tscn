@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3 uid="uid://b85wahljrh4ln"]
+
+[ext_resource type="Script" uid="uid://ummtb4rylx55" path="res://common/components/health_companent.gd" id="1_jinfo"]
+[ext_resource type="PackedScene" uid="uid://bfqifpm083s3e" path="res://common/components/damage_text_companent.tscn" id="2_k68ox"]
+
+[node name="HealthCompanent" type="Node"]
+script = ExtResource("1_jinfo")
+damage_text_scene = ExtResource("2_k68ox")

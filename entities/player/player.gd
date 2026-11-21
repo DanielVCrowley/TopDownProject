@@ -1,0 +1,269 @@
+extends CharacterBody2D
+
+@onready var health_companent = $HealthCompanent
+@onready var grace_period = $GracePeriod
+@onready var progress_bar = $ProgressBar
+@onready var abillity_manager = $AbillityManager
+@onready var animated_sprite_2d = $AnimatedSprite2D
+@onready var movement_component = $MovementComponent
+@onready var stamina_bar = $StaminaBar
+
+@export var sprint_multiplier = 1.6
+@export var max_stamina = 100.0
+@export var stamina_drain = 34.0   # расход в секунду при ускорении
+@export var stamina_regen = 20.0   # восстановление в секунду
+
+@export_group("Рывок")
+@export var dash_speed_multiplier = 3.5
+@export var dash_duration = 0.18
+@export var dash_stamina_cost = 40.0      # фиксированная цена рывка: 100 выносливости — 2 рывка, 160 (6 ур. Move Speed) — 4
+@export var dash_regen_delay = 0.5        # пауза восстановления, если рывок опустошил выносливость
+@export var dash_ghost_interval = 0.035   # как часто оставлять послеобраз
+@export var dash_ghost_lifetime = 0.25
+@export var dash_cooldown = 0.5          # задержка после окончания рывка до следующего
+
+var base_max_health = 0.0
+var base_hp_regen = 0.0
+var base_speed = 0
+var base_max_stamina = 0.0
+var base_stamina_regen = 0.0
+var colliding_hitboxes: Array[Area2D] = []  # хитбоксы врагов, касающихся игрока
+var stamina = 0.0
+var is_exhausted = false   # выносливость кончилась: нужно отпустить кнопку
+var stamina_regen_delay_left = 0.0
+var dash_direction = Vector2.ZERO
+var dash_time_left = 0.0
+var dash_ghost_time_left = 0.0
+var dash_cooldown_left = 0.0
+var base_sprite_scale = Vector2.ONE
+
+func _ready():
+	base_speed = movement_component.max_speed
+	base_max_health = health_companent.max_health
+	base_hp_regen = health_companent.max_health_regen
+	base_max_stamina = max_stamina
+	base_stamina_regen = stamina_regen
+	base_sprite_scale = animated_sprite_2d.scale.abs()
+	stamina = max_stamina
+	health_companent.died.connect(on_died)
+	health_companent.health_changed.connect(on_health_changed)
+	Global.abillity_upgrade_added.connect(on_abillity_upgrade_added)
+	health_update()
+	
+
+func _process(delta):
+	dash_cooldown_left = max(dash_cooldown_left - delta, 0.0)
+	if dash_time_left <= 0.0:
+		check_dash_input()
+	if dash_time_left > 0.0:
+		update_dash(delta)
+		return
+
+	var direction = movement_vector().normalized()
+	if update_sprint(direction != Vector2.ZERO, delta):
+		velocity = movement_component.accelerate_to_direction(direction * sprint_multiplier)
+	else:
+		velocity = movement_component.accelerate_to_direction(direction)
+
+	move_and_slide()
+	
+	if direction.x != 0 || direction.y != 0:
+		animated_sprite_2d.play("Run")
+	else:
+		animated_sprite_2d.play("Idle")
+		
+	var face_sign = sign(direction.x)
+	if face_sign != 0:
+		if face_sign < 0:
+			animated_sprite_2d.scale.x = -base_sprite_scale.x
+		else:
+			animated_sprite_2d.scale.x = base_sprite_scale.x
+	
+
+func movement_vector():
+	var movement_x = Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
+	var movement_y = Input.get_action_strength("move_down") - Input.get_action_strength("move_up")
+	return Vector2(movement_x,movement_y)
+
+
+func update_sprint(is_moving, delta):
+	var is_pressed = Input.is_action_pressed("sprint")
+	if !is_pressed:
+		is_exhausted = false
+
+	stamina_regen_delay_left = max(stamina_regen_delay_left - delta, 0.0)
+	var is_sprinting = is_pressed && is_moving && !is_exhausted
+	if is_sprinting:
+		stamina = max(stamina - stamina_drain * delta, 0.0)
+		is_exhausted = stamina == 0.0
+	elif stamina_regen_delay_left == 0.0:
+		stamina = min(stamina + stamina_regen * delta, max_stamina)
+
+	update_stamina_bar()
+	return is_sprinting
+
+
+func update_stamina_bar():
+	stamina_bar.value = stamina / max_stamina
+	stamina_bar.visible = stamina < max_stamina
+
+
+func check_dash_input():
+	# Рывок только если хватает выносливости на полную цену
+	if Input.is_action_just_pressed("dash") && stamina >= dash_stamina_cost && dash_cooldown_left <= 0.0:
+		start_dash()
+
+
+func start_dash():
+	# Рывок идёт по направлению движения; если стоим — туда, куда смотрит персонаж
+	dash_direction = movement_vector().normalized()
+	if dash_direction == Vector2.ZERO:
+		dash_direction = Vector2(sign(animated_sprite_2d.scale.x), 0)
+	dash_time_left = dash_duration
+	dash_ghost_time_left = 0.0
+
+	stamina = max(stamina - dash_stamina_cost, 0.0)
+	if stamina == 0.0:
+		is_exhausted = true
+		stamina_regen_delay_left = dash_regen_delay
+	update_stamina_bar()
+
+	if dash_direction.x != 0:
+		animated_sprite_2d.scale.x = base_sprite_scale.x * sign(dash_direction.x)
+	animated_sprite_2d.play("Dash")
+
+
+func update_dash(delta):
+	dash_time_left -= delta
+	velocity = dash_direction * movement_component.max_speed * dash_speed_multiplier
+	move_and_slide()
+
+	dash_ghost_time_left -= delta
+	if dash_ghost_time_left <= 0.0:
+		dash_ghost_time_left = dash_ghost_interval
+		spawn_dash_ghost()
+
+	# Наклон и растяжение нарастают к середине рывка и спадают к концу
+	var pulse = sin(PI * clamp(1.0 - dash_time_left / dash_duration, 0.0, 1.0))
+	var stretch = pulse * 0.25 * (abs(dash_direction.x) - abs(dash_direction.y))
+	animated_sprite_2d.rotation = dash_direction.x * pulse * 0.35
+	animated_sprite_2d.scale = base_sprite_scale * Vector2(
+		sign(animated_sprite_2d.scale.x) * (1.0 + stretch),
+		1.0 - stretch
+	)
+
+	if dash_time_left <= 0.0:
+		end_dash()
+
+
+func end_dash():
+	dash_cooldown_left = dash_cooldown
+	# Пока идёт задержка между рывками, выносливость не восстанавливается —
+	# так число рывков подряд ровно равно запасу / цене
+	stamina_regen_delay_left = max(stamina_regen_delay_left, dash_cooldown)
+	# Передаём скорость рывка компоненту, чтобы персонаж плавно затормозил
+	movement_component.current_velocity = velocity
+	animated_sprite_2d.rotation = 0.0
+	animated_sprite_2d.scale = base_sprite_scale * Vector2(sign(animated_sprite_2d.scale.x), 1.0)
+	# Враг мог остаться вплотную: новых сигналов столкновения уже не будет
+	check_if_damaged()
+
+
+func spawn_dash_ghost():
+	var ghost = Sprite2D.new()
+	ghost.texture = animated_sprite_2d.sprite_frames.get_frame_texture(
+		animated_sprite_2d.animation, animated_sprite_2d.frame
+	)
+	ghost.modulate = Color(0.55, 0.8, 1.0, 0.7)
+	get_tree().get_first_node_in_group("BackLayer").add_child(ghost)
+	ghost.global_transform = animated_sprite_2d.global_transform
+
+	var tween = ghost.create_tween()
+	tween.tween_property(ghost, "modulate:a", 0.0, dash_ghost_lifetime)
+	tween.tween_callback(ghost.queue_free)
+
+
+func check_if_damaged():
+	if !grace_period.is_stopped() || dash_time_left > 0.0:
+		return
+	var damage = get_contact_damage()
+	if damage <= 0.0:
+		return
+	health_companent.damage_get(damage)
+	grace_period.start()
+
+
+# Урон от самого сильного из касающихся врагов
+func get_contact_damage() -> float:
+	var damage = 0.0
+	for hitbox in colliding_hitboxes:
+		if !is_instance_valid(hitbox):
+			continue
+		var enemy = hitbox.get_parent()
+		var enemy_damage = enemy.get_damage() if enemy.has_method("get_damage") else 1.0
+		damage = max(damage, enemy_damage)
+	return damage
+	
+
+func health_update():
+	progress_bar.animate_to(health_companent.get_health_value())   # плавно, со «следом» при потере
+	
+
+func _on_player_hurt_box_area_entered(area):
+	colliding_hitboxes.append(area)
+	check_if_damaged()
+
+
+func _on_player_hurt_box_area_exited(area):
+	colliding_hitboxes.erase(area)
+	
+
+func on_health_changed():
+	Global.player_damaged.emit()
+	health_update()
+	
+
+func on_died():
+	queue_free()
+	
+
+func _on_grace_period_timeout():
+	check_if_damaged()
+	
+
+func on_abillity_upgrade_added(upgrade: AbillityUpgrade, current_upgrades: Dictionary):
+	if upgrade is NewAbillity:
+		var new_abillity = upgrade as NewAbillity
+		abillity_manager.add_child(new_abillity.new_abillity_scene.instantiate())
+	
+	elif upgrade.id == "move_speed":
+		# Каждый уровень (до 6): скорость, запас выносливости и её восстановление — по +10%
+		var level = current_upgrades["move_speed"]["quantity"]
+		movement_component.max_speed = base_speed + (base_speed * level * 0.1)
+		var new_max_stamina = base_max_stamina * (1.0 + level * 0.1)
+		stamina += new_max_stamina - max_stamina   # прибавка к запасу сразу доступна
+		max_stamina = new_max_stamina
+		stamina_regen = base_stamina_regen * (1.0 + level * 0.1)
+		update_stamina_bar()
+	
+	elif upgrade.id == "health":
+		# Уровни идут по кругу (до 6): +10% макс. HP -> +1 к регенерации -> +10% сопротивления урону
+		var level = current_upgrades["health"]["quantity"]
+		var hp_levels = ceili(level / 3.0)
+		var regen_levels = ceili((level - 1) / 3.0)
+		var resist_levels = floori(level / 3.0)
+		var new_max_health = base_max_health * (1.0 + hp_levels * 0.1)
+		health_companent.current_health += new_max_health - health_companent.max_health   # прибавка к HP сразу доступна
+		health_companent.max_health = new_max_health
+		health_companent.damage_resistance = resist_levels * 0.1
+		health_companent.max_health_regen = base_hp_regen + regen_levels
+		health_update()
+	
+
+func _on_health_regeneration_timer_timeout():
+	if health_companent.current_health >= health_companent.max_health:
+		health_companent.current_health = health_companent.max_health
+	elif health_companent.current_health < health_companent.max_health:
+		health_companent.current_health += health_companent.max_health_regen
+		progress_bar.animate_to(health_companent.get_health_value())
+	

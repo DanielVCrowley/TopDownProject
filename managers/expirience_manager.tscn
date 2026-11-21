@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://c4lys55tuvdx6"]
+
+[ext_resource type="Script" uid="uid://c82h4uc533kld" path="res://managers/expirience_manager.gd" id="1_iboyy"]
+
+[node name="Expirience_manager" type="Node"]
+script = ExtResource("1_iboyy")
