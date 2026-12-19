@@ -2,13 +2,13 @@ extends Node
 
 @export var exp_bottle_scene: PackedScene
 @export var health_component: Node
-@export var drop_percent = 0.5
+@export_range(0.0, 1.0) var drop_percent := 0.5   # шанс, что бутылка выпадет: 0.8 — в 80% случаев
 
 func _ready():
 	(health_component as HealthComponent).died.connect(on_died)
 
 func on_died():
-	if randf() < drop_percent:
+	if randf() >= drop_percent:
 		return
 	
 	if exp_bottle_scene == null:

@@ -50,6 +50,9 @@ func _on_timer_timeout():
 	fireball_abillity_instance.hit_box_component.damage = fireball_damage * fireball_damage_multiplier
 	
 
+# Контроллер уже стоит в player.tscn и только ждёт карточку «fireball_abillity».
+# Поэтому сама карточка — обычное AbillityUpgrade, а не NewAbillity: иначе игроку
+# добавилась бы ещё одна сцена из new_abillity_scene
 func on_upgrade_added(upgrade: AbillityUpgrade, current_upgrades: Dictionary):
 	if upgrade.id != "fireball_abillity":
 		return

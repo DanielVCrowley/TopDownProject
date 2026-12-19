@@ -1,12 +1,11 @@
-[gd_resource type="Resource" script_class="NewAbillity" load_steps=3 format=3 uid="uid://c0pmvx8kc0r7f"]
+[gd_resource type="Resource" script_class="AbillityUpgrade" load_steps=2 format=3 uid="uid://c0pmvx8kc0r7f"]
 
-[ext_resource type="PackedScene" uid="uid://by7fgqiyd4d7d" path="res://abilities/axe/axe_abillity_controller.tscn" id="1_k52pi"]
-[ext_resource type="Script" uid="uid://c3p7mapqhkh3w" path="res://upgrades/new_abillity.gd" id="2_katon"]
+[ext_resource type="Script" uid="uid://0tws8sqef5o0" path="res://upgrades/abillity_upgrade.gd" id="1_fire"]
 
 [resource]
-script = ExtResource("2_katon")
-new_abillity_scene = ExtResource("1_k52pi")
+script = ExtResource("1_fire")
 id = "fireball_abillity"
 name = "Fireball"
 max_quantity = 1
-description = "Spawns fireball that attacks nea"
+description = "Fireball at the nearest enemy every 4 sec
+Pierces 2-3 enemies, then explodes"

@@ -73,8 +73,12 @@ func on_upgrade_selected(upgrade: AbillityUpgrade):
 
 
 func on_lvlup(current_lvl):
+	var chosen_upgrades = pick_upgrades()
+	# Всё уже прокачано до максимума — выбирать нечего. Экран не открываем:
+	# он ставит игру на паузу, а снять её может только выбор карточки
+	if chosen_upgrades.is_empty():
+		return
 	var upgrade_screen_instance = upgrade_screen_scene.instantiate() as UpgradeScreen
 	add_child(upgrade_screen_instance)
-	var chosen_upgrades = pick_upgrades()
 	upgrade_screen_instance.set_abillity_upgrades(chosen_upgrades as Array[AbillityUpgrade])
 	upgrade_screen_instance.upgrade_selected.connect(on_upgrade_selected)
