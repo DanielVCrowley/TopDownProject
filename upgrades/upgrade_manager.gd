@@ -68,7 +68,6 @@ func pick_upgrades():
 
 
 func on_upgrade_selected(upgrade: AbillityUpgrade):
-	print("SELECTED:", upgrade.id)
 	apply_upgrade(upgrade)
 
 

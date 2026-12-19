@@ -260,10 +260,12 @@ func on_abillity_upgrade_added(upgrade: AbillityUpgrade, current_upgrades: Dicti
 		health_update()
 	
 
+# Здоровье растёт, но не выше максимума. При нуле не лечим: проверка смерти
+# отложена до конца кадра, и тик регенерации успел бы «воскресить» игрока
 func _on_health_regeneration_timer_timeout():
-	if health_companent.current_health >= health_companent.max_health:
-		health_companent.current_health = health_companent.max_health
-	elif health_companent.current_health < health_companent.max_health:
-		health_companent.current_health += health_companent.max_health_regen
-		progress_bar.animate_to(health_companent.get_health_value())
-	
+	var health = health_companent
+	if health.current_health <= 0.0 or health.current_health >= health.max_health:
+		return
+	health.current_health = minf(health.current_health + health.max_health_regen, health.max_health)
+	progress_bar.animate_to(health.get_health_value())
+
