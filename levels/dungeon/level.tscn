@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://brflsu6dp0ydk"]
+[gd_scene load_steps=15 format=3 uid="uid://brflsu6dp0ydk"]
 
 [ext_resource type="Script" uid="uid://1e6fj7ihubo2" path="res://levels/dungeon/level.gd" id="1_qqkm6"]
 [ext_resource type="PackedScene" uid="uid://cs82148ycovgb" path="res://ui/hud/arena_time_ui.tscn" id="1_rereq"]
@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://np1hvw5o6soe" path="res://levels/dungeon/camera_2d.gd" id="11_m20ue"]
 [ext_resource type="PackedScene" uid="uid://ib7gunqb0pl2" path="res://ui/hud/vignette.tscn" id="13_3nb5q"]
 [ext_resource type="PackedScene" path="res://ui/hud/weapon_hud.tscn" id="14_whud"]
+[ext_resource type="PackedScene" path="res://ui/pause_menu/pause_menu.tscn" id="15_pause"]
 
 [node name="Level" type="Node"]
 script = ExtResource("1_qqkm6")
@@ -27,6 +28,8 @@ arena_time_manager = NodePath("../ArenaTimeManager")
 
 [node name="ExpirienceBar" parent="." node_paths=PackedStringArray("expirience_manager") instance=ExtResource("2_pwhjf")]
 expirience_manager = NodePath("../Expirience_manager")
+
+[node name="PauseMenu" parent="." instance=ExtResource("15_pause")]
 
 [node name="ArenaTimeManager" parent="." instance=ExtResource("2_k1goc")]
 

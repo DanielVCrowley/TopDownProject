@@ -5,15 +5,17 @@ class_name EndScreen
 #   заголовок печатается по буквам и дальше живёт: «Victory!» волнуется золотом,
 #   «Game Over» дрожит красным (эффекты [wave] и [shake] у RichTextLabel);
 #   кнопки выезжают по очереди и откликаются на наведение и нажатие (UiFx.juicy_button);
-#   после «Restart» и «Quit» экран плавно гаснет
+#   после нажатия любой кнопки экран плавно гаснет
 
 const DEFEAT_TEXT := "[center][color=#ff6a5a][shake rate=10.0 level=5]Game Over[/shake][/color][/center]"
 const VICTORY_TEXT := "[center][color=#ffd84a][wave amp=40.0 freq=4.0]Victory![/wave][/color][/center]"
 const LEVEL_SCENE := "res://levels/dungeon/level.tscn"
+const MAIN_MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
 
 @onready var label: RichTextLabel = %Label
 @onready var panel_container = $MarginContainer/PanelContainer
 @onready var restart_button: Button = %RestartButton
+@onready var main_menu_button: Button = %MainMenuButton
 @onready var quit_button: Button = %QuitButton
 
 var leaving := false
@@ -23,6 +25,7 @@ func _ready():
 	label.text = DEFEAT_TEXT
 	get_tree().paused = true
 	UiFx.juicy_button(restart_button)
+	UiFx.juicy_button(main_menu_button)
 	UiFx.juicy_button(quit_button)
 	play_in()
 
@@ -32,7 +35,7 @@ func change_to_victory():
 
 
 func play_in():
-	var buttons: Array[Button] = [restart_button, quit_button]
+	var buttons: Array[Button] = [restart_button, main_menu_button, quit_button]
 	panel_container.modulate.a = 0.0
 	label.visible_ratio = 0.0
 	for button in buttons:
@@ -60,17 +63,22 @@ func play_in():
 
 
 func _on_restart_button_pressed():
-	if leaving:
-		return
-	leaving = true
-	await UiFx.screen_fade(self, 0.0, 1.0, 0.35).finished
-	get_tree().paused = false
-	get_tree().change_scene_to_file(LEVEL_SCENE)
+	leave_to(LEVEL_SCENE)
+
+
+func _on_main_menu_button_pressed():
+	leave_to(MAIN_MENU_SCENE)
 
 
 func _on_quit_button_pressed():
 	if leaving:
 		return
 	leaving = true
-	await UiFx.screen_fade(self, 0.0, 1.0, 0.35).finished
-	get_tree().quit()
+	UiFx.fade_and_quit(self)
+
+
+func leave_to(scene_path: String):
+	if leaving:
+		return
+	leaving = true
+	UiFx.fade_to_scene(self, scene_path)

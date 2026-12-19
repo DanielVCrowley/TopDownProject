@@ -153,6 +153,20 @@ static func screen_fade(host: Node, from_alpha: float, to_alpha: float, duration
 	return tween
 
 
+# Экран гаснет, игра снимается с паузы, открывается другая сцена (уровень, главное меню).
+# Новая сцена сама проявляется из того же цвета фона
+static func fade_to_scene(host: Node, scene_path: String, duration := 0.35) -> void:
+	await screen_fade(host, 0.0, 1.0, duration).finished
+	host.get_tree().paused = false
+	host.get_tree().change_scene_to_file(scene_path)
+
+
+# Экран гаснет, игра закрывается
+static func fade_and_quit(host: Node, duration := 0.35) -> void:
+	await screen_fade(host, 0.0, 1.0, duration).finished
+	host.get_tree().quit()
+
+
 static func _center_pivot(item) -> void:
 	if item is Control:
 		item.pivot_offset = item.size / 2.0
