@@ -50,7 +50,7 @@ func animate_to(target: float):
 func _process(delta):
 	if low_threshold <= 0.0:
 		return
-	var ratio := (value - min_value) / maxf(max_value - min_value, 0.0001)
+	# ratio — встроенное свойство Range: доля заполнения 0..1
 	if ratio > 0.0 and ratio <= low_threshold:
 		pulse_time += delta
 		var k := 0.5 + 0.5 * sin(pulse_time * TAU * 2.0)   # два раза в секунду
