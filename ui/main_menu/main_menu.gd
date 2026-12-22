@@ -3,7 +3,8 @@ extends Node
 # а камера медленно плывёт от комнаты к комнате. Заголовок — имя проекта
 # из настроек (application/config/name), так что он меняется вместе с ним.
 # Анимации в духе экрана конца забега: экран проявляется, заголовок падает сверху,
-# кнопки выезжают по очереди
+# кнопки выезжают по очереди. Settings прячет меню и открывает панель настроек
+# (ui/settings/settings_panel.tscn); Back или Esc возвращают меню
 
 const LEVEL_SCENE := "res://levels/dungeon/level.tscn"
 const TITLE_TEMPLATE := "[center][color=#ffd84a][wave amp=30.0 freq=2.0]%s[/wave][/color][/center]"
@@ -16,10 +17,14 @@ const TITLE_TEMPLATE := "[center][color=#ffd84a][wave amp=30.0 freq=2.0]%s[/wave
 @onready var camera: Camera2D = $Camera2D
 @onready var title: RichTextLabel = %Title
 @onready var subtitle: Label = %Subtitle
+@onready var menu_box: Control = $UI/CenterContainer
 @onready var play_button: Button = %PlayButton
+@onready var settings_button: Button = %SettingsButton
 @onready var quit_button: Button = %QuitButton
+@onready var settings_panel: SettingsPanel = %SettingsPanel
 
 var leaving := false
+var menu_tween: Tween
 # Точка полёта идёт от комнаты к комнате с постоянной скоростью, а камера плавно её догоняет:
 # движение начинается сразу, а разгон и торможение у комнат получаются мягкими
 var drift_point := Vector2.ZERO
@@ -27,8 +32,9 @@ var drift_point := Vector2.ZERO
 
 func _ready():
 	title.text = TITLE_TEMPLATE % ProjectSettings.get_setting("application/config/name", "TopDownProject")
-	UiFx.juicy_button(play_button)
-	UiFx.juicy_button(quit_button)
+	for button in [play_button, settings_button, quit_button]:
+		UiFx.juicy_button(button)
+	settings_panel.closed.connect(_on_settings_panel_closed)
 	# Карта уже построена: генератор — дочерний узел, его _ready отработал раньше
 	if not map.rooms.is_empty():
 		drift_point = room_point(map.rooms[0])
@@ -64,7 +70,7 @@ func drift():
 
 
 func play_in():
-	var buttons: Array[Button] = [play_button, quit_button]
+	var buttons: Array[Button] = [play_button, settings_button, quit_button]
 	title.modulate.a = 0.0
 	subtitle.modulate.a = 0.0
 	for button in buttons:
@@ -95,6 +101,30 @@ func _on_play_button_pressed():
 		return
 	leaving = true
 	UiFx.fade_to_scene(self, LEVEL_SCENE)
+
+
+func _on_settings_button_pressed():
+	if leaving or settings_panel.is_open:
+		return
+	_fade_menu(false)
+	settings_panel.open()
+
+
+func _on_settings_panel_closed():
+	_fade_menu(true)
+
+
+# Меню и панель настроек стоят на одном месте по центру: пока открыта панель, меню спрятано
+func _fade_menu(shown: bool):
+	if menu_tween != null and menu_tween.is_valid():
+		menu_tween.kill()
+	menu_tween = create_tween()
+	if shown:
+		menu_box.visible = true
+		menu_tween.tween_property(menu_box, "modulate:a", 1.0, 0.15)
+	else:
+		menu_tween.tween_property(menu_box, "modulate:a", 0.0, 0.1)
+		menu_tween.tween_callback(menu_box.hide)
 
 
 func _on_quit_button_pressed():

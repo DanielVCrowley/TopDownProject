@@ -23,6 +23,7 @@ config/icon="res://icon.svg"
 
 Global="*res://autoload/global.tscn"
 Music="*res://autoload/music.gd"
+Settings="*res://autoload/settings.gd"
 
 [debug]
 
