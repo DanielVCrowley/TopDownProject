@@ -1,0 +1,217 @@
+[gd_resource type="Resource" script_class="WaveTable" load_steps=35 format=3]
+
+[ext_resource type="Script" path="res://managers/enemy_spawner/wave_table.gd" id="table_script"]
+[ext_resource type="Script" path="res://managers/enemy_spawner/spawn_wave.gd" id="wave_script"]
+[ext_resource type="Script" path="res://managers/enemy_spawner/wave_enemy.gd" id="enemy_script"]
+[ext_resource type="PackedScene" uid="uid://e1oybcqfbjrl" path="res://entities/enemies/flying_eye/flying_eye.tscn" id="eye"]
+[ext_resource type="PackedScene" uid="uid://b10xvwyifoxkf" path="res://entities/enemies/skeleton/skeleton.tscn" id="skel"]
+
+[sub_resource type="Resource" id="Resource_01"]
+script = ExtResource("enemy_script")
+scene = ExtResource("eye")
+weight = 100
+
+[sub_resource type="Resource" id="Resource_02"]
+script = ExtResource("wave_script")
+name = "Разведка: только глаза"
+start_minute = 0
+start_second = 0
+spawn_interval = 0.8
+max_alive = 40
+enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_01")])
+burst_count = 6
+
+[sub_resource type="Resource" id="Resource_03"]
+script = ExtResource("enemy_script")
+scene = ExtResource("eye")
+weight = 40
+
+[sub_resource type="Resource" id="Resource_04"]
+script = ExtResource("enemy_script")
+scene = ExtResource("skel")
+weight = 60
+
+[sub_resource type="Resource" id="Resource_05"]
+script = ExtResource("wave_script")
+name = "Скелеты вступают"
+start_minute = 0
+start_second = 30
+spawn_interval = 0.7
+max_alive = 60
+enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_03"), SubResource("Resource_04")])
+
+[sub_resource type="Resource" id="Resource_06"]
+script = ExtResource("enemy_script")
+scene = ExtResource("eye")
+weight = 30
+
+[sub_resource type="Resource" id="Resource_07"]
+script = ExtResource("enemy_script")
+scene = ExtResource("skel")
+weight = 70
+
+[sub_resource type="Resource" id="Resource_08"]
+script = ExtResource("wave_script")
+name = "Первый сильный скелет"
+start_minute = 2
+start_second = 0
+spawn_interval = 0.6
+max_alive = 80
+enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_06"), SubResource("Resource_07")])
+announce = "Elite skeleton!"
+elite_count = 1
+
+[sub_resource type="Resource" id="Resource_09"]
+script = ExtResource("enemy_script")
+scene = ExtResource("eye")
+weight = 70
+
+[sub_resource type="Resource" id="Resource_10"]
+script = ExtResource("enemy_script")
+scene = ExtResource("skel")
+weight = 30
+
+[sub_resource type="Resource" id="Resource_11"]
+script = ExtResource("wave_script")
+name = "Рой глаз"
+start_minute = 3
+start_second = 30
+spawn_interval = 0.5
+max_alive = 100
+enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_09"), SubResource("Resource_10")])
+announce = "Eye swarm!"
+burst_count = 15
+
+[sub_resource type="Resource" id="Resource_12"]
+script = ExtResource("enemy_script")
+scene = ExtResource("eye")
+weight = 40
+
+[sub_resource type="Resource" id="Resource_13"]
+script = ExtResource("enemy_script")
+scene = ExtResource("skel")
+weight = 60
+
+[sub_resource type="Resource" id="Resource_14"]
+script = ExtResource("wave_script")
+name = "Злой маг: спавн тише"
+start_minute = 5
+start_second = 0
+spawn_interval = 0.9
+max_alive = 50
+enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_12"), SubResource("Resource_13")])
+spawn_mini_boss = true
+
+[sub_resource type="Resource" id="Resource_15"]
+script = ExtResource("enemy_script")
+scene = ExtResource("eye")
+weight = 40
+
+[sub_resource type="Resource" id="Resource_16"]
+script = ExtResource("enemy_script")
+scene = ExtResource("skel")
+weight = 60
+
+[sub_resource type="Resource" id="Resource_17"]
+script = ExtResource("wave_script")
+name = "Охота: сильный скелет раз в мин"
+start_minute = 6
+start_second = 30
+spawn_interval = 0.5
+max_alive = 110
+enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_15"), SubResource("Resource_16")])
+announce = "The hunt begins"
+elite_count = 1
+elite_interval = 60.0
+
+[sub_resource type="Resource" id="Resource_18"]
+script = ExtResource("enemy_script")
+scene = ExtResource("eye")
+weight = 60
+
+[sub_resource type="Resource" id="Resource_19"]
+script = ExtResource("enemy_script")
+scene = ExtResource("skel")
+weight = 40
+
+[sub_resource type="Resource" id="Resource_20"]
+script = ExtResource("wave_script")
+name = "Орда"
+start_minute = 8
+start_second = 30
+spawn_interval = 0.42
+max_alive = 130
+enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_18"), SubResource("Resource_19")])
+announce = "Horde!"
+burst_count = 25
+
+[sub_resource type="Resource" id="Resource_21"]
+script = ExtResource("enemy_script")
+scene = ExtResource("eye")
+weight = 25
+
+[sub_resource type="Resource" id="Resource_22"]
+script = ExtResource("enemy_script")
+scene = ExtResource("skel")
+weight = 75
+
+[sub_resource type="Resource" id="Resource_23"]
+script = ExtResource("wave_script")
+name = "Легион костей"
+start_minute = 10
+start_second = 30
+spawn_interval = 0.4
+max_alive = 140
+enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_21"), SubResource("Resource_22")])
+announce = "Bone legion"
+elite_count = 2
+elite_interval = 45.0
+
+[sub_resource type="Resource" id="Resource_24"]
+script = ExtResource("enemy_script")
+scene = ExtResource("eye")
+weight = 50
+
+[sub_resource type="Resource" id="Resource_25"]
+script = ExtResource("enemy_script")
+scene = ExtResource("skel")
+weight = 50
+
+[sub_resource type="Resource" id="Resource_26"]
+script = ExtResource("wave_script")
+name = "Последний рубеж"
+start_minute = 12
+start_second = 0
+spawn_interval = 0.35
+max_alive = 160
+enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_24"), SubResource("Resource_25")])
+announce = "Last stand"
+burst_count = 25
+elite_interval = 35.0
+
+[sub_resource type="Resource" id="Resource_27"]
+script = ExtResource("enemy_script")
+scene = ExtResource("eye")
+weight = 50
+
+[sub_resource type="Resource" id="Resource_28"]
+script = ExtResource("enemy_script")
+scene = ExtResource("skel")
+weight = 50
+
+[sub_resource type="Resource" id="Resource_29"]
+script = ExtResource("wave_script")
+name = "Финальная минута"
+start_minute = 14
+start_second = 0
+spawn_interval = 0.3
+max_alive = 180
+enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_27"), SubResource("Resource_28")])
+announce = "Final minute!"
+burst_count = 30
+elite_count = 2
+elite_interval = 25.0
+
+[resource]
+script = ExtResource("table_script")
+waves = Array[ExtResource("wave_script")]([SubResource("Resource_02"), SubResource("Resource_05"), SubResource("Resource_08"), SubResource("Resource_11"), SubResource("Resource_14"), SubResource("Resource_17"), SubResource("Resource_20"), SubResource("Resource_23"), SubResource("Resource_26"), SubResource("Resource_29")])

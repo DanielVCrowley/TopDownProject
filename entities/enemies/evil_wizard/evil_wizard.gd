@@ -167,6 +167,7 @@ func _ready():
 	set_air_height(entrance_height)
 	# Спавнер ставит мага на место уже после add_child — отметку на полу рисуем в конце кадра
 	start_entrance.call_deferred()
+	Global.boss_fight_started.emit(self)   # уровень включает музыку босса
 
 
 func _process(delta):
@@ -666,6 +667,7 @@ func on_died():
 	if is_dead:
 		return
 	is_dead = true
+	Global.boss_fight_ended.emit(self)
 	cancel_zone()
 	set_active_hit(Hit.NONE)
 	if is_instance_valid(health_bar):

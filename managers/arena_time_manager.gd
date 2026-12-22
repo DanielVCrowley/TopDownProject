@@ -1,14 +1,11 @@
 extends Node
 class_name ArenaTimeManager
-
-signal difficulty_increased(difficulty_level:int)
+# Время забега: 15 минут до победы и усиление монстров со временем.
+# Что и когда появляется, решает таблица волн EnemySpawner (waves.tres)
 
 @export var end_screen_scene: PackedScene
 
-@onready var difficulty_timer = $DifficultyTimer
 @onready var timer = $Timer
-
-var difficulty_level:int = 0
 
 @export_group("Сила монстров")
 @export var enemy_bonus_per_minute := 0.05   # +5% HP и урона за каждую минуту
@@ -21,6 +18,11 @@ func _ready():
 
 func get_time_ellapsed():
 	return timer.wait_time - timer.time_left
+
+
+# Забег закончился раньше времени (игрок погиб): время замирает, победы не будет
+func stop():
+	timer.paused = true
 
 
 # Во сколько раз монстр, появившийся сейчас, сильнее базового (HP и урон).
@@ -38,8 +40,3 @@ func _on_timer_timeout():
 	var end_screen_instance = end_screen_scene.instantiate() as EndScreen
 	get_parent().add_child(end_screen_instance)
 	end_screen_instance.change_to_victory()
-
-
-func _on_difficulty_timer_timeout():
-	difficulty_level += 1
-	difficulty_increased.emit(difficulty_level)

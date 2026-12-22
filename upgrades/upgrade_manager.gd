@@ -15,6 +15,10 @@ var upgrade_health = preload("res://upgrades/data/health_regen.tres")
 var upgrade_fireball_abillity = preload("res://upgrades/data/fireball_abillity.tres")
 
 var current_upgrades = {}
+# Уровни, за которые ещё не выбрано улучшение. Несколько уровней подряд (излишек опыта,
+# бутылки в одном кадре) показываются по очереди, а не стопкой экранов
+var pending_level_ups := 0
+var is_screen_open := false
 
 
 func _ready():
@@ -72,12 +76,29 @@ func on_upgrade_selected(upgrade: AbillityUpgrade):
 
 
 func on_lvlup(current_lvl):
-	var chosen_upgrades = pick_upgrades()
-	# Всё уже прокачано до максимума — выбирать нечего. Экран не открываем:
-	# он ставит игру на паузу, а снять её может только выбор карточки
-	if chosen_upgrades.is_empty():
+	pending_level_ups += 1
+	if not is_screen_open:
+		open_next_screen()
+
+
+func open_next_screen():
+	while pending_level_ups > 0:
+		pending_level_ups -= 1
+		var chosen_upgrades = pick_upgrades()
+		# Всё уже прокачано до максимума — выбирать нечего. Экран не открываем:
+		# он ставит игру на паузу, а снять её может только выбор карточки
+		if chosen_upgrades.is_empty():
+			continue
+		var upgrade_screen_instance = upgrade_screen_scene.instantiate() as UpgradeScreen
+		add_child(upgrade_screen_instance)
+		upgrade_screen_instance.set_abillity_upgrades(chosen_upgrades as Array[AbillityUpgrade])
+		upgrade_screen_instance.upgrade_selected.connect(on_upgrade_selected)
+		upgrade_screen_instance.closed.connect(on_screen_closed)
+		is_screen_open = true
 		return
-	var upgrade_screen_instance = upgrade_screen_scene.instantiate() as UpgradeScreen
-	add_child(upgrade_screen_instance)
-	upgrade_screen_instance.set_abillity_upgrades(chosen_upgrades as Array[AbillityUpgrade])
-	upgrade_screen_instance.upgrade_selected.connect(on_upgrade_selected)
+
+
+func on_screen_closed():
+	is_screen_open = false
+	if is_inside_tree() and not is_queued_for_deletion():
+		open_next_screen()

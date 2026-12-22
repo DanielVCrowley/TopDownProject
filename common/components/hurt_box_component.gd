@@ -16,14 +16,15 @@ func _on_area_entered(area: Area2D):
 		return
 	
 	var hit_box_component = area as HitBoxComponent
-	take_hit(hit_box_component.damage)
+	take_hit(hit_box_component.damage, hit_box_component.source)
 
 
-# Урон с звуком попадания — для атак, которые бьют напрямую, без своего хитбокса
-func take_hit(damage: float):
-	if health_component == null:
+# Урон с звуком попадания — для атак, которые бьют напрямую, без своего хитбокса.
+# source — каким оружием нанесён урон (для статистики забега)
+func take_hit(damage: float, source: StringName = &""):
+	if health_component == null or health_component.is_dead:
 		return
-	health_component.damage_get(damage)
+	health_component.damage_get(damage, source)
 	_play_hit_sound()
 
 func _play_hit_sound():

@@ -25,6 +25,13 @@
 | --- | --- | --- | --- |
 | [Mutant Death](https://opengameart.org/content/mutant-death) | Gobusto | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): требует указать автора | `entities/enemies/evil_wizard/mutantdie.wav` (смерть Злого мага) |
 
+## Музыка
+
+| Трек | Автор | Лицензия | Что в игре | Где лежит |
+| --- | --- | --- | --- | --- |
+| [Heavy Dungeon](https://opengameart.org/content/heavy-dungeon) | MintoDog | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Тема забега | `common/audio/heavy_dungeon_bpm160.ogg` |
+| [Heavy Boss Battle 1](https://opengameart.org/content/heavy-boss-battle-1) | MintoDog | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Тема боя со Злым магом | `common/audio/heavy_boss_battle_1_bpm200.ogg` |
+
 ## OpenGameArt.org, автор не указан
 
 Эти файлы скачаны с [OpenGameArt.org](https://opengameart.org), на их страницах автор не указан. Ссылки на сами страницы и лицензии стоит дописать, когда они найдутся.

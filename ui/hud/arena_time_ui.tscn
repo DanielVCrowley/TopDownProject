@@ -25,3 +25,17 @@ size_flags_vertical = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 text = "Timer"
+
+[node name="AnnounceLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 66.0
+offset_bottom = 86.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.16, 0.04, 0.02, 1)
+theme_override_constants/outline_size = 6
+text = "Horde!"
+horizontal_alignment = 1

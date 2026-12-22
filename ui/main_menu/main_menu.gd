@@ -35,6 +35,7 @@ func _ready():
 		camera.global_position = drift_point
 		drift()
 	UiFx.screen_fade(self, 1.0, 0.0, 0.6)
+	Music.stop(0.8)   # музыка забега затихает, если пришли из него
 	play_in()
 
 

@@ -88,6 +88,7 @@ func _on_timer_timeout():
 		front_layer.add_child(axe)
 		axe.global_position = player.global_position
 		axe.hit_box_component.damage = get_damage()
+		axe.hit_box_component.source = &"axe"
 
 
 func on_upgrade_added(upgrade: AbillityUpgrade, current_upgrades: Dictionary):

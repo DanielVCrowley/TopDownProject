@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://brflsu6dp0ydk"]
+[gd_scene load_steps=19 format=3 uid="uid://brflsu6dp0ydk"]
 
 [ext_resource type="Script" uid="uid://1e6fj7ihubo2" path="res://levels/dungeon/level.gd" id="1_qqkm6"]
 [ext_resource type="PackedScene" uid="uid://cs82148ycovgb" path="res://ui/hud/arena_time_ui.tscn" id="1_rereq"]
@@ -14,20 +14,29 @@
 [ext_resource type="PackedScene" uid="uid://ib7gunqb0pl2" path="res://ui/hud/vignette.tscn" id="13_3nb5q"]
 [ext_resource type="PackedScene" path="res://ui/hud/weapon_hud.tscn" id="14_whud"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu/pause_menu.tscn" id="15_pause"]
+[ext_resource type="Script" path="res://managers/run_stats.gd" id="16_stats"]
+[ext_resource type="PackedScene" path="res://ui/hud/controls_hint.tscn" id="17_hint"]
+[ext_resource type="AudioStream" uid="uid://8dowd1bqffr5" path="res://common/audio/heavy_dungeon_bpm160.ogg" id="18_run_music"]
+[ext_resource type="AudioStream" uid="uid://dypna611lo1db" path="res://common/audio/heavy_boss_battle_1_bpm200.ogg" id="19_boss_music"]
 
 [node name="Level" type="Node"]
 script = ExtResource("1_qqkm6")
 end_screen_scene = ExtResource("2_3nb5q")
+run_music = ExtResource("18_run_music")
+boss_music = ExtResource("19_boss_music")
 
 [node name="Vignette" parent="." instance=ExtResource("13_3nb5q")]
 
-[node name="ArenaTimeUI" parent="." node_paths=PackedStringArray("arena_time_manager") instance=ExtResource("1_rereq")]
+[node name="ArenaTimeUI" parent="." node_paths=PackedStringArray("arena_time_manager", "enemy_spawner") instance=ExtResource("1_rereq")]
 arena_time_manager = NodePath("../ArenaTimeManager")
+enemy_spawner = NodePath("../EnemySpawner")
 
 [node name="WeaponHUD" parent="." instance=ExtResource("14_whud")]
 
 [node name="ExpirienceBar" parent="." node_paths=PackedStringArray("expirience_manager") instance=ExtResource("2_pwhjf")]
 expirience_manager = NodePath("../Expirience_manager")
+
+[node name="ControlsHint" parent="." instance=ExtResource("17_hint")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("15_pause")]
 
@@ -39,6 +48,11 @@ expirience_manager = NodePath("../Expirience_manager")
 arena_time_manager = NodePath("../ArenaTimeManager")
 experience_manager = NodePath("../Expirience_manager")
 map_generator = NodePath("../MapGenerator")
+
+[node name="RunStats" type="Node" parent="." node_paths=PackedStringArray("arena_time_manager", "experience_manager")]
+script = ExtResource("16_stats")
+arena_time_manager = NodePath("../ArenaTimeManager")
+experience_manager = NodePath("../Expirience_manager")
 
 [node name="UpgradeManager" parent="." node_paths=PackedStringArray("experience_manager") instance=ExtResource("6_mrpwd")]
 experience_manager = NodePath("../Expirience_manager")

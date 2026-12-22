@@ -1,7 +1,7 @@
 extends CanvasLayer
 # Полоска опыта внизу экрана и уровень игрока справа над ней.
 #   бутылка опыта — полоска плавно доезжает до нового значения и вспыхивает;
-#   новый уровень — полоска заливается до конца, ярко вспыхивает и сливается в ноль,
+#   новый уровень — полоска заливается до конца, ярко вспыхивает и сливается до излишка опыта,
 #                   значок «LV» подпрыгивает с новым номером.
 # Работает и на паузе: повышение уровня сразу ставит игру на паузу (экран улучшений),
 # и анимация доигрывает за затемнением.
@@ -72,7 +72,7 @@ func on_level_up(current_lvl: int):
 		UiFx.pop(level_label, 0.7, Vector2.ONE, 0.5)
 		UiFx.flash(level_label, Color(2.0, 2.0, 2.0), 0.5)
 		UiFx.burst_from_rect(self, level_label.get_global_rect(), LEVEL_COLOR, 24))
-	# ...и полоска сливается в ноль
+	# ...и полоска сливается до излишка опыта, перенесённого на новый уровень
 	fill_tween.tween_interval(0.3)
-	fill_tween.tween_property(progress_bar, "value", 0.0, 0.35)\
+	fill_tween.tween_property(progress_bar, "value", expirience_manager.get_progress(), 0.35)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

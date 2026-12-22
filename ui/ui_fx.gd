@@ -158,6 +158,7 @@ static func screen_fade(host: Node, from_alpha: float, to_alpha: float, duration
 static func fade_to_scene(host: Node, scene_path: String, duration := 0.35) -> void:
 	await screen_fade(host, 0.0, 1.0, duration).finished
 	host.get_tree().paused = false
+	Engine.time_scale = 1.0   # замедление (смерть игрока) не переходит в новую сцену
 	host.get_tree().change_scene_to_file(scene_path)
 
 

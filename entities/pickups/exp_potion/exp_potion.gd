@@ -3,7 +3,8 @@ extends Node2D
 @onready var collision_shape_2d = $Area2D/CollisionShape2D
 
 
-var potion_expirience = 1
+# Сколько опыта даёт бутылка. Обычно 1; компонент выпадения может выставить больше
+@export var potion_expirience := 1.0
 
 const TURN_PART := 0.3   # к этой доле пути бутылка уже развёрнута к игроку
 

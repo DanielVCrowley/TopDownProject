@@ -48,6 +48,7 @@ func _on_timer_timeout():
 	fireball_abillity_instance.global_position = player.global_position
 	fireball_abillity_instance.set_direction((target.global_position - player.global_position).normalized())
 	fireball_abillity_instance.hit_box_component.damage = fireball_damage * fireball_damage_multiplier
+	fireball_abillity_instance.hit_box_component.source = &"fireball"
 	
 
 # Контроллер уже стоит в player.tscn и только ждёт карточку «fireball_abillity».

@@ -134,7 +134,7 @@ func _on_body_entered(body: Node2D):
 	hit_bodies.append(body)
 	# Монстр, убитый мечом, умирает без своего звука: на весь бросок — один звук попадания
 	DeathComp._last_death_sound_msec = Time.get_ticks_msec()
-	health.damage_get(damage)
+	health.damage_get(damage, &"sword")
 	_play_hit_sound(body.global_position)
 	if hit_bodies.size() >= max_targets:
 		_start_fade()

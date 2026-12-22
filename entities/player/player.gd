@@ -1,4 +1,11 @@
 extends CharacterBody2D
+# Игрок. При уроне коротко играет Hurt. Смерть — не мгновенный Game Over:
+# время замедляется, играет анимация Death, тело немного лежит, и только потом
+# приходит death_finished — по нему уровень показывает экран конца забега.
+# Пока игрок умирает, его уже нет в группе «Player»: монстры, оружие, спавн
+# и бутылки опыта его не находят, а сам он не двигается и урона не получает
+
+signal death_finished
 
 @onready var health_companent = $HealthCompanent
 @onready var grace_period = $GracePeriod
@@ -22,6 +29,12 @@ extends CharacterBody2D
 @export var dash_ghost_lifetime = 0.25
 @export var dash_cooldown = 0.5          # задержка после окончания рывка до следующего
 
+@export_group("Урон и смерть")
+@export var hurt_animation_speed = 1.5   # Hurt — 4 кадра по 8 к/с: с ускорением 1.5 — треть секунды
+@export var death_time_scale = 0.3       # во сколько раз замедляется время, пока игрок умирает
+@export var death_animation_time = 1.2   # сколько реальных секунд идёт анимация Death
+@export var death_linger = 0.6           # сколько реальных секунд тело лежит до экрана Game Over
+
 var base_max_health = 0.0
 var base_hp_regen = 0.0
 var base_speed = 0
@@ -36,6 +49,8 @@ var dash_time_left = 0.0
 var dash_ghost_time_left = 0.0
 var dash_cooldown_left = 0.0
 var base_sprite_scale = Vector2.ONE
+var hurt_time_left = 0.0   # пока идёт Hurt, Run и Idle её не перебивают
+var is_dead = false
 
 func _ready():
 	base_speed = movement_component.max_speed
@@ -52,6 +67,9 @@ func _ready():
 	
 
 func _process(delta):
+	if is_dead:
+		return
+	hurt_time_left = max(hurt_time_left - delta, 0.0)
 	dash_cooldown_left = max(dash_cooldown_left - delta, 0.0)
 	if dash_time_left <= 0.0:
 		check_dash_input()
@@ -67,7 +85,9 @@ func _process(delta):
 
 	move_and_slide()
 	
-	if direction.x != 0 || direction.y != 0:
+	if hurt_time_left > 0.0:
+		pass
+	elif direction.x != 0 || direction.y != 0:
 		animated_sprite_2d.play("Run")
 	else:
 		animated_sprite_2d.play("Idle")
@@ -130,6 +150,7 @@ func start_dash():
 
 	if dash_direction.x != 0:
 		animated_sprite_2d.scale.x = base_sprite_scale.x * sign(dash_direction.x)
+	hurt_time_left = 0.0
 	animated_sprite_2d.play("Dash")
 
 
@@ -184,7 +205,7 @@ func spawn_dash_ghost():
 
 
 func check_if_damaged():
-	if !grace_period.is_stopped() || dash_time_left > 0.0:
+	if is_dead || !grace_period.is_stopped() || dash_time_left > 0.0:
 		return
 	var damage = get_contact_damage()
 	if damage <= 0.0:
@@ -221,10 +242,47 @@ func _on_player_hurt_box_area_exited(area):
 func on_health_changed():
 	Global.player_damaged.emit()
 	health_update()
-	
+	# Смертельный удар Hurt не играет — сразу начнётся Death
+	if !is_dead && dash_time_left <= 0.0 && health_companent.current_health > 0.0:
+		play_hurt()
+
+
+func play_hurt():
+	var frames = animated_sprite_2d.sprite_frames
+	animated_sprite_2d.play("Hurt", hurt_animation_speed)
+	hurt_time_left = frames.get_frame_count("Hurt") / maxf(frames.get_animation_speed("Hurt") * hurt_animation_speed, 0.001)
+
 
 func on_died():
-	queue_free()
+	if is_dead:
+		return
+	is_dead = true
+	remove_from_group("Player")
+	velocity = Vector2.ZERO
+	colliding_hitboxes.clear()
+	grace_period.stop()
+	$HealthRegenerationTimer.stop()
+	$PlayerHurtBox.set_deferred("monitoring", false)
+	$PickupArea.set_deferred("monitorable", false)
+	abillity_manager.process_mode = Node.PROCESS_MODE_DISABLED   # оружие перестаёт стрелять
+	stamina_bar.visible = false
+	# Рывок мог оборваться на середине — возвращаем спрайту обычный вид
+	dash_time_left = 0.0
+	animated_sprite_2d.rotation = 0.0
+	animated_sprite_2d.scale = base_sprite_scale * Vector2(sign(animated_sprite_2d.scale.x), 1.0)
+	play_death()
+
+
+# Замедление, анимация Death и пауза над телом; всё считается в реальных секундах
+func play_death():
+	Engine.time_scale = death_time_scale
+	var frames = animated_sprite_2d.sprite_frames
+	var length = frames.get_frame_count("Death") / maxf(frames.get_animation_speed("Death"), 0.001)
+	# В замедленном времени анимация шла бы дольше — подгоняем скорость под death_animation_time
+	animated_sprite_2d.play("Death", length / (death_animation_time * death_time_scale))
+	await get_tree().create_timer(death_animation_time + death_linger, true, false, true).timeout
+	Engine.time_scale = 1.0
+	death_finished.emit()
 	
 
 func _on_grace_period_timeout():

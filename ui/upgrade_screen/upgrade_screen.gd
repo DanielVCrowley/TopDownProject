@@ -2,6 +2,7 @@ extends CanvasLayer
 class_name UpgradeScreen
 
 signal upgrade_selected
+signal closed   # экран ушёл и снял паузу: можно показывать следующий
 
 @export var upgrade_card_scene: PackedScene
 @onready var card_container = $MarginContainer/CardContainer
@@ -44,4 +45,5 @@ func on_upgrade_selected(upgrade:AbillityUpgrade):
 	animation_player.play("out")
 	await  animation_player.animation_finished
 	get_tree().paused = false
+	closed.emit()
 	queue_free()

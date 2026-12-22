@@ -49,7 +49,7 @@ func _on_hurt_box_component_body_entered(body):
 		pierced.append(body)
 		var hurt_box = body.get_node_or_null("HurtBoxComponent") as HurtBoxComponent
 		if hurt_box != null:
-			hurt_box.take_hit(hit_box_component.damage * pierce_damage_ratio)
+			hurt_box.take_hit(hit_box_component.damage * pierce_damage_ratio, hit_box_component.source)
 		return
 	explode_now()
 
