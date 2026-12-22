@@ -1,5 +1,5 @@
 extends Node
-# Огненный шар: раз в несколько секунд летит в ближайшего монстра, прошивает 2–3 врагов
+# Огненный шар: раз в 5 секунд летит в ближайшего монстра, прошивает 2–3 врагов
 # и взрывается. Контроллер уже стоит в player.tscn и ждёт карточку «fireball_abillity».
 # Поэтому сама карточка — обычное AbillityUpgrade, а не NewAbillity: иначе игроку
 # добавилась бы ещё одна сцена из new_abillity_scene.
@@ -9,14 +9,21 @@ extends Node
 #   1 — два шара, 2 — радиус взрыва +25%, 3 — три шара,
 #   4 — урон +25% вместо 10%, 5 — четыре шара, 6 — радиус взрыва ещё +25%
 # Шары залпа летят в разных ближайших монстров; если монстров меньше — веером
+#
+# Баланс (плейтест после Спринта 3: шар был сильнее всего с первой же карточки):
+# урон 8 — взрыв не убивает глаз (10 HP) с одного раза; взрыв уменьшен до 0.75 размера
+# спрайта (радиус 46 px вместо 62), к 6-му уровню — 1.125 (70 px); перезарядка 5 с (Timer в сцене).
+# На одинаковой арене без прокачки шар теперь слабее топора (~30 урона в секунду против ~43),
+# зато бьёт издалека и сам выбирает цели
 
 const UNLOCK_ID := "fireball_abillity"
 const LEVEL_ID := "fireball_level"
 const SPREAD_ANGLE := deg_to_rad(14.0)   # отклонение «лишних» шаров веером
 
 @export var fireball_abillity: PackedScene
-@export var base_damage := 10.0
-@export var explosion_bonus := 0.25    # прибавка к радиусу взрыва на 2-м и 6-м уровне
+@export var base_damage := 8.0
+@export var base_explosion_scale := 0.75  # размер взрыва без уровней: 1 — спрайт целиком, радиус 62 px
+@export var explosion_bonus := 0.25       # радиус взрыва +25% на 2-м и ещё +25% на 6-м уровне
 @export var launch_stagger := 0.12     # шары залпа вылетают друг за другом, сек
 
 @onready var timer = $Timer
@@ -75,12 +82,12 @@ func get_fireball_count() -> int:
 
 
 func get_explosion_scale() -> float:
-	var explosion := 1.0
+	var bonus := 0.0
 	if fireball_level >= 2:
-		explosion += explosion_bonus
+		bonus += explosion_bonus
 	if fireball_level >= 6:
-		explosion += explosion_bonus
-	return explosion
+		bonus += explosion_bonus
+	return base_explosion_scale * (1.0 + bonus)
 
 
 # ---------------------------------------------------------------- залп

@@ -1,5 +1,9 @@
 extends Node2D
 class_name FireballAbillity
+# Огненный шар в полёте и его взрыв. Спрайт полёта нарисован шаром вниз, пламенем вверх,
+# поэтому «вперёд» у него — низ кадра. Спрайт стоит в центре шара (на 10 px выше точки
+# узла, как и хитбоксы) и поворачивается вокруг него по направлению полёта.
+# Взрыв не поворачивается: он круглый
 
 signal explode(position:Vector2)
 
@@ -14,7 +18,7 @@ signal explode(position:Vector2)
 @onready var collision_shape_2d = $HitBoxComponent/CollisionShape2D
 
 var direction = Vector2.ZERO
-var explosion_scale := 1.0   # во сколько раз больше взрыв (уровни шара), полёт — обычного размера
+var explosion_scale := 1.0   # размер взрыва (задаёт контроллер по уровню шара), полёт — обычного размера
 var is_dead = false
 var pierce_left := 0
 var flight_time := 0.0
@@ -28,6 +32,8 @@ func _ready():
 
 func set_direction(dir: Vector2):
 	direction = dir
+	if dir != Vector2.ZERO:
+		animated_sprite_2d.rotation = dir.angle() - Vector2.DOWN.angle()
 
 
 func _process(delta):
@@ -62,7 +68,8 @@ func explode_now():
 	speed = 0
 	scale = Vector2.ONE * explosion_scale
 	explode.emit(global_position)
-	animated_sprite_2d.offset = Vector2(0, -10)   # центр взрыва — там, где летел шар
+	animated_sprite_2d.rotation = 0.0
+	animated_sprite_2d.offset = Vector2.ZERO   # центр взрыва — там, где летел шар
 	animated_sprite_2d.play("explosion")
 	collision_shape_2d.set_deferred("disabled", false)
 	await animated_sprite_2d.animation_finished

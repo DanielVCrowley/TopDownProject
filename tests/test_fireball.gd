@@ -1,5 +1,7 @@
 extends "res://tests/test_case.gd"
 # Уровни огненного шара (BL-18): параметры по уровням, открытие карточкой, залп в разных монстров.
+# Числа — после плейтеста Спринта 3 (урон 8, перезарядка 5 с, взрыв 0.75 спрайта).
+# Здесь же поворот шара по направлению полёта
 # Вместо уровня — маленькая сцена: «игрок», слой для снарядов и неподвижные мишени
 
 const CONTROLLER_SCENE := "res://abilities/fireball/fireball_abillity_controler.tscn"
@@ -34,15 +36,15 @@ func upgrade(id: String, level: int):
 
 
 func test_parameters_by_level():
-	# уровень: [шаров, урон, перезарядка, радиус взрыва]
+	# уровень: [шаров, урон, перезарядка, размер взрыва]
 	var expected := {
-		0: [1, 10.0, 4.0, 1.0],
-		1: [2, 11.0, 3.8, 1.0],
-		2: [2, 12.0, 3.6, 1.25],
-		3: [3, 13.0, 3.4, 1.25],
-		4: [3, 15.5, 3.2, 1.25],
-		5: [4, 16.5, 3.0, 1.25],
-		6: [4, 17.5, 2.8, 1.5],
+		0: [1, 8.0, 5.0, 0.75],
+		1: [2, 8.8, 4.75, 0.75],
+		2: [2, 9.6, 4.5, 0.9375],
+		3: [3, 10.4, 4.25, 0.9375],
+		4: [3, 12.4, 4.0, 0.9375],
+		5: [4, 13.2, 3.75, 0.9375],
+		6: [4, 14.0, 3.5, 1.125],
 	}
 	for level in expected:
 		controller.fireball_level = level
@@ -59,7 +61,7 @@ func test_card_unlocks_and_levels_up_controller():
 	check(controller.is_enabled and not controller.timer.is_stopped(), "карточка включила шар")
 	upgrade("fireball_level", 3)
 	check_eq(controller.fireball_level, 3, "уровень шара")
-	check_near(controller.timer.wait_time, 3.4, "перезарядка 3-го уровня")
+	check_near(controller.timer.wait_time, 4.25, "перезарядка 3-го уровня")
 
 
 func test_volley_hits_different_enemies():
@@ -95,4 +97,20 @@ func test_explosion_is_bigger_on_high_level():
 	check(await wait_until(func(): return not fireballs().is_empty(), 1.0), "шар вылетел")
 	var fireball = fireballs()[0]
 	fireball.explode_now()
-	check_near(fireball.scale.x, 1.5, "взрыв 6-го уровня в 1.5 раза больше")
+	check_near(fireball.scale.x, 1.125, "взрыв 6-го уровня в 1.5 раза больше начального (0.75)")
+
+
+# Спрайт полёта нарисован шаром вниз: «низ» кадра должен смотреть туда, куда шар летит
+func test_fireball_faces_flight_direction():
+	var scene: PackedScene = load("res://abilities/fireball/fireball_abillity.tscn")
+	for degrees in [0, 45, 90, 135, 180, -135, -90, -45]:
+		var direction := Vector2.RIGHT.rotated(deg_to_rad(degrees))
+		var fireball: FireballAbillity = add_node(scene.instantiate())
+		fireball.speed = 0.0
+		fireball.set_direction(direction)
+		var facing := Vector2.DOWN.rotated(fireball.animated_sprite_2d.rotation)
+		check(facing.distance_to(direction) < 0.001, "шар развёрнут по направлению %d°: смотрит в %s" % [degrees, str(facing)])
+	var exploding: FireballAbillity = add_node(scene.instantiate())
+	exploding.set_direction(Vector2(1, 1).normalized())
+	exploding.explode_now()
+	check_near(exploding.animated_sprite_2d.rotation, 0.0, "взрыв не повёрнут")

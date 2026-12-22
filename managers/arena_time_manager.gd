@@ -8,9 +8,9 @@ class_name ArenaTimeManager
 @onready var timer = $Timer
 
 @export_group("Сила монстров")
-@export var enemy_bonus_per_minute := 0.05   # +5% HP и урона за каждую минуту
+@export var enemy_bonus_per_minute := 0.07   # +7% HP и урона за каждую минуту
 @export var enemy_milestone_minutes: Array[int] = [5, 10]
-@export var enemy_milestone_bonus := 0.10    # +10% на каждой из этих минут
+@export var enemy_milestone_bonus := 0.15    # +15% на каждой из этих минут
 
 
 func _ready():

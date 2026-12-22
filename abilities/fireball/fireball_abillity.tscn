@@ -164,7 +164,8 @@ script = ExtResource("1_u2443")
 sprite_frames = SubResource("SpriteFrames_wrouw")
 animation = &"attack"
 autoplay = "attack"
-offset = Vector2(0, -17)
+position = Vector2(0, -10)
+offset = Vector2(0, -8)
 
 [node name="HitBoxComponent" type="Area2D" parent="."]
 collision_layer = 32

@@ -7,6 +7,6 @@ script = ExtResource("1_fire")
 id = "fireball_abillity"
 name = "Fireball"
 max_quantity = 1
-description = "Fireball at the nearest enemy every 4 sec
+description = "Fireball at the nearest enemy every 5 sec
 Pierces 2-3 enemies, then explodes"
-weight = 20
+weight = 10

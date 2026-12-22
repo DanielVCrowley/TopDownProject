@@ -55,8 +55,8 @@ script = ExtResource("wave_script")
 name = "Первый сильный скелет"
 start_minute = 2
 start_second = 0
-spawn_interval = 0.6
-max_alive = 80
+spawn_interval = 0.52
+max_alive = 90
 enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_06"), SubResource("Resource_07")])
 announce = "Elite skeleton!"
 elite_count = 1
@@ -76,11 +76,11 @@ script = ExtResource("wave_script")
 name = "Рой глаз"
 start_minute = 3
 start_second = 30
-spawn_interval = 0.5
-max_alive = 100
+spawn_interval = 0.42
+max_alive = 110
 enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_09"), SubResource("Resource_10")])
 announce = "Eye swarm!"
-burst_count = 15
+burst_count = 20
 
 [sub_resource type="Resource" id="Resource_12"]
 script = ExtResource("enemy_script")
@@ -117,12 +117,12 @@ script = ExtResource("wave_script")
 name = "Охота: сильный скелет раз в мин"
 start_minute = 6
 start_second = 30
-spawn_interval = 0.5
-max_alive = 110
+spawn_interval = 0.42
+max_alive = 120
 enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_15"), SubResource("Resource_16")])
 announce = "The hunt begins"
 elite_count = 1
-elite_interval = 60.0
+elite_interval = 45.0
 
 [sub_resource type="Resource" id="Resource_18"]
 script = ExtResource("enemy_script")
@@ -139,11 +139,11 @@ script = ExtResource("wave_script")
 name = "Орда"
 start_minute = 8
 start_second = 30
-spawn_interval = 0.42
-max_alive = 130
+spawn_interval = 0.35
+max_alive = 140
 enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_18"), SubResource("Resource_19")])
 announce = "Horde!"
-burst_count = 25
+burst_count = 30
 
 [sub_resource type="Resource" id="Resource_21"]
 script = ExtResource("enemy_script")
@@ -160,12 +160,12 @@ script = ExtResource("wave_script")
 name = "Легион костей"
 start_minute = 10
 start_second = 30
-spawn_interval = 0.4
-max_alive = 140
+spawn_interval = 0.33
+max_alive = 150
 enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_21"), SubResource("Resource_22")])
 announce = "Bone legion"
 elite_count = 2
-elite_interval = 45.0
+elite_interval = 35.0
 
 [sub_resource type="Resource" id="Resource_24"]
 script = ExtResource("enemy_script")
@@ -182,12 +182,12 @@ script = ExtResource("wave_script")
 name = "Последний рубеж"
 start_minute = 12
 start_second = 0
-spawn_interval = 0.35
-max_alive = 160
+spawn_interval = 0.29
+max_alive = 170
 enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_24"), SubResource("Resource_25")])
 announce = "Last stand"
-burst_count = 25
-elite_interval = 35.0
+burst_count = 30
+elite_interval = 28.0
 
 [sub_resource type="Resource" id="Resource_27"]
 script = ExtResource("enemy_script")
@@ -204,13 +204,13 @@ script = ExtResource("wave_script")
 name = "Финальная минута"
 start_minute = 14
 start_second = 0
-spawn_interval = 0.3
-max_alive = 180
+spawn_interval = 0.25
+max_alive = 190
 enemies = Array[ExtResource("enemy_script")]([SubResource("Resource_27"), SubResource("Resource_28")])
 announce = "Final minute!"
-burst_count = 30
+burst_count = 35
 elite_count = 2
-elite_interval = 25.0
+elite_interval = 20.0
 
 [resource]
 script = ExtResource("table_script")
