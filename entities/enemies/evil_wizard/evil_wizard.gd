@@ -151,6 +151,7 @@ func apply_time_scaling():
 
 func _ready():
 	add_to_group("ignore_crowd")   # толпа не расталкивает мага, и сам он идёт сквозь неё
+	add_to_group("boss")           # спавнер не переносит его, даже если игрок убежал далеко
 	apply_time_scaling()
 	last_health = health_component.current_health
 	base_collision_layer = collision_layer

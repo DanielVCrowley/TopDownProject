@@ -9,3 +9,4 @@ name = "Fireball"
 max_quantity = 1
 description = "Fireball at the nearest enemy every 4 sec
 Pierces 2-3 enemies, then explodes"
+weight = 20

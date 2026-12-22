@@ -21,7 +21,8 @@ func _ready():
 
 
 
-func set_abillity_upgrades(upgrades: Array[AbillityUpgrade]):
+# levels — какой уровень даст каждая карточка (для улучшений с уровнями)
+func set_abillity_upgrades(upgrades: Array[AbillityUpgrade], levels: Array[int] = []):
 	# Сначала анимация повышения уровня, потом карточки
 	var banner = LEVEL_UP_BANNER.new()
 	add_child(banner)
@@ -30,10 +31,11 @@ func set_abillity_upgrades(upgrades: Array[AbillityUpgrade]):
 
 	create_tween().tween_property(color_rect, "modulate:a", CARDS_DIM_ALPHA, 0.2)
 	var delay = 0
-	for upgrade in upgrades:
+	for i in upgrades.size():
+		var upgrade := upgrades[i]
 		var upgrade_card_instance = upgrade_card_scene.instantiate() as AbillityUpgradeCard
 		card_container.add_child(upgrade_card_instance)
-		upgrade_card_instance.set_abillity_upgrade(upgrade)
+		upgrade_card_instance.set_abillity_upgrade(upgrade, levels[i] if i < levels.size() else 1)
 		upgrade_card_instance.play_in(delay)
 		upgrade_card_instance.card_selected.connect(on_upgrade_selected.bind(upgrade))
 		delay += 0.1

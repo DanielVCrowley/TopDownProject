@@ -1,6 +1,22 @@
-[gd_resource type="Resource" script_class="AbillityUpgrade" load_steps=2 format=3 uid="uid://dtebq74djgjbs"]
+[gd_resource type="Resource" script_class="AbillityUpgrade" load_steps=6 format=3 uid="uid://dtebq74djgjbs"]
 
 [ext_resource type="Script" uid="uid://0tws8sqef5o0" path="res://upgrades/abillity_upgrade.gd" id="1_dd12v"]
+[ext_resource type="Script" uid="uid://dvfwtn6kqd8v6" path="res://upgrades/stat_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="StatEffect_speed"]
+script = ExtResource("2_effect")
+stat = 0
+amount = 0.1
+
+[sub_resource type="Resource" id="StatEffect_stamina"]
+script = ExtResource("2_effect")
+stat = 1
+amount = 0.1
+
+[sub_resource type="Resource" id="StatEffect_stamina_regen"]
+script = ExtResource("2_effect")
+stat = 2
+amount = 0.1
 
 [resource]
 script = ExtResource("1_dd12v")
@@ -16,3 +32,5 @@ Stamina +10%, stamina regen +10%", "Movement speed +10%
 Stamina +10%, stamina regen +10%", "Movement speed +10%
 Stamina +10%, stamina regen +10%", "Movement speed +10%
 Stamina +10%, stamina regen +10%"])
+stat_effects = Array[ExtResource("2_effect")]([SubResource("StatEffect_speed"), SubResource("StatEffect_stamina"), SubResource("StatEffect_stamina_regen")])
+weight = 20

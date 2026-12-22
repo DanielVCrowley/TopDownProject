@@ -185,5 +185,4 @@ collision_mask = 4
 position = Vector2(0, -10)
 shape = SubResource("CircleShape2D_3qleb")
 
-[connection signal="body_entered" from="HitBoxComponent" to="." method="_on_hit_box_component_body_entered"]
 [connection signal="body_entered" from="HurtBoxComponent" to="." method="_on_hurt_box_component_body_entered"]

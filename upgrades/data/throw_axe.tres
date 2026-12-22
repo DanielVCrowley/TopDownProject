@@ -10,3 +10,4 @@ id = "throw_axe"
 name = "Throw Axe"
 max_quantity = 1
 description = "Spawns the spinning axe"
+weight = 30

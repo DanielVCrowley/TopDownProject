@@ -37,6 +37,7 @@ signal death_finished
 
 var base_max_health = 0.0
 var base_hp_regen = 0.0
+var base_damage_resistance = 0.0
 var base_speed = 0
 var base_max_stamina = 0.0
 var base_stamina_regen = 0.0
@@ -56,6 +57,7 @@ func _ready():
 	base_speed = movement_component.max_speed
 	base_max_health = health_companent.max_health
 	base_hp_regen = health_companent.max_health_regen
+	base_damage_resistance = health_companent.damage_resistance
 	base_max_stamina = max_stamina
 	base_stamina_regen = stamina_regen
 	base_sprite_scale = animated_sprite_2d.scale.abs()
@@ -293,29 +295,28 @@ func on_abillity_upgrade_added(upgrade: AbillityUpgrade, current_upgrades: Dicti
 	if upgrade is NewAbillity:
 		var new_abillity = upgrade as NewAbillity
 		abillity_manager.add_child(new_abillity.new_abillity_scene.instantiate())
-	
-	elif upgrade.id == "move_speed":
-		# Каждый уровень (до 6): скорость, запас выносливости и её восстановление — по +10%
-		var level = current_upgrades["move_speed"]["quantity"]
-		movement_component.max_speed = base_speed + (base_speed * level * 0.1)
-		var new_max_stamina = base_max_stamina * (1.0 + level * 0.1)
-		stamina += new_max_stamina - max_stamina   # прибавка к запасу сразу доступна
-		max_stamina = new_max_stamina
-		stamina_regen = base_stamina_regen * (1.0 + level * 0.1)
-		update_stamina_bar()
-	
-	elif upgrade.id == "health":
-		# Уровни идут по кругу (до 6): +10% макс. HP -> +1 к регенерации -> +10% сопротивления урону
-		var level = current_upgrades["health"]["quantity"]
-		var hp_levels = ceili(level / 3.0)
-		var regen_levels = ceili((level - 1) / 3.0)
-		var resist_levels = floori(level / 3.0)
-		var new_max_health = base_max_health * (1.0 + hp_levels * 0.1)
-		health_companent.current_health += new_max_health - health_companent.max_health   # прибавка к HP сразу доступна
-		health_companent.max_health = new_max_health
-		health_companent.damage_resistance = resist_levels * 0.1
-		health_companent.max_health_regen = base_hp_regen + regen_levels
-		health_update()
+	if not upgrade.stat_effects.is_empty():
+		apply_stat_effects(current_upgrades)
+
+
+# Характеристики считаются заново от базовых по эффектам всех взятых улучшений
+# (StatEffect в .tres), поэтому порядок и количество улучшений не важны
+func apply_stat_effects(current_upgrades: Dictionary):
+	var bonuses := StatEffect.collect(current_upgrades)
+	movement_component.max_speed = StatEffect.apply(base_speed, bonuses[StatEffect.Stat.MOVE_SPEED])
+
+	var new_max_stamina := StatEffect.apply(base_max_stamina, bonuses[StatEffect.Stat.MAX_STAMINA])
+	stamina += new_max_stamina - max_stamina   # прибавка к запасу сразу доступна
+	max_stamina = new_max_stamina
+	stamina_regen = StatEffect.apply(base_stamina_regen, bonuses[StatEffect.Stat.STAMINA_REGEN])
+	update_stamina_bar()
+
+	var new_max_health := StatEffect.apply(base_max_health, bonuses[StatEffect.Stat.MAX_HEALTH])
+	health_companent.current_health += new_max_health - health_companent.max_health   # прибавка к HP сразу доступна
+	health_companent.max_health = new_max_health
+	health_companent.max_health_regen = StatEffect.apply(base_hp_regen, bonuses[StatEffect.Stat.HEALTH_REGEN])
+	health_companent.damage_resistance = StatEffect.apply(base_damage_resistance, bonuses[StatEffect.Stat.DAMAGE_RESISTANCE])
+	health_update()
 	
 
 # Здоровье растёт, но не выше максимума. При нуле не лечим: проверка смерти

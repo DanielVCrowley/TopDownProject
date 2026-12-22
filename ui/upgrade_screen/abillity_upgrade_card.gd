@@ -55,9 +55,9 @@ func _process(delta):
 	position = home + Vector2(0.0, offset_y + bob)
 
 
-func set_abillity_upgrade(upgrade: AbillityUpgrade):
-	name_label.text = upgrade.get_card_name()
-	description_label.text = upgrade.get_card_description()
+func set_abillity_upgrade(upgrade: AbillityUpgrade, level := 1):
+	name_label.text = upgrade.get_card_name(level)
+	description_label.text = upgrade.get_card_description(level)
 
 
 func play_in(delay):

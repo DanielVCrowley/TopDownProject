@@ -15,3 +15,5 @@ Damage +10%, cooldown -5%, size +3%, range +7%", "Damage +25%
 Cooldown -5%, size +3%, range +7%", "Spawns 4 axes
 Damage +10%, cooldown -5%, size +3%, range +7%", "Axes last 0.7 sec longer
 Damage +10%, cooldown -5%, size +3%, range +7%"])
+weight = 20
+required_upgrade_id = "throw_axe"

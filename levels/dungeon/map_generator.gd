@@ -1386,17 +1386,39 @@ func get_path_distance(from: Vector2) -> int:
 	return nav_dist[index] / STEP_COST[0]
 
 
-# Случайная доступная точка на расстоянии от min_distance до max_distance от позиции
+# Случайная доступная точка на расстоянии от min_distance до max_distance от позиции.
+# Сначала — случайные точки прямо в кольце (равномерно по площади): клетка пола там находится
+# почти всегда. Раньше брались случайные клетки всей карты, и в кольцо попадала малая их доля:
+# 20–30% попыток спавна пропадали, а у края карты — больше половины
 func get_random_spawn_position(around: Vector2, min_distance: float, max_distance: float) -> Vector2:
 	if reachable_cells.is_empty():
 		return Vector2.INF
-	for attempt in 60:
-		var cell: Vector2i = reachable_cells[rng.randi() % reachable_cells.size()]
+	var min_sq := min_distance * min_distance
+	var max_sq := max_distance * max_distance
+	for attempt in 40:
+		var radius := sqrt(rng.randf_range(min_sq, max_sq))
+		var cell := world_to_cell(around + Vector2.RIGHT.rotated(rng.randf() * TAU) * radius)
+		if not _nav_walkable(cell):
+			continue
 		var pos := cell_to_world(cell)
-		var distance := pos.distance_to(around)
-		if distance >= min_distance and distance <= max_distance:
+		var distance_sq := pos.distance_squared_to(around)
+		if distance_sq >= min_sq and distance_sq <= max_sq:
 			return pos
-	return Vector2.INF
+	# В кольце мало пола (тупик у края карты) — перебираем все его клетки
+	var candidates: Array[Vector2i] = []
+	var corner_from := world_to_cell(around - Vector2.ONE * max_distance)
+	var corner_to := world_to_cell(around + Vector2.ONE * max_distance)
+	for y in range(corner_from.y, corner_to.y + 1):
+		for x in range(corner_from.x, corner_to.x + 1):
+			var cell := Vector2i(x, y)
+			if not _nav_walkable(cell):
+				continue
+			var distance_sq := cell_to_world(cell).distance_squared_to(around)
+			if distance_sq >= min_sq and distance_sq <= max_sq:
+				candidates.append(cell)
+	if candidates.is_empty():
+		return Vector2.INF
+	return cell_to_world(candidates[rng.randi() % candidates.size()])
 
 
 # Карта не поворачивается и не масштабируется, поэтому перевод координат — простая арифметика

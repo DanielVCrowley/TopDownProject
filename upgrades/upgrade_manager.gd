@@ -1,18 +1,14 @@
 extends Node
+# Улучшения на повышении уровня. Пул собирается из всех .tres в upgrades_dir:
+# вес и условие появления — в самих ресурсах (AbillityUpgrade.weight, required_upgrade_id),
+# поэтому новое улучшение добавляется одним файлом, без правок этого скрипта
 
 @export var experience_manager:ExpirienceManager
 @export var upgrade_screen_scene: PackedScene
+@export_dir var upgrades_dir := "res://upgrades/data"
 
 var upgrade_pool: UpgradePool = UpgradePool.new()
-
-# Меч прокачивается одним улучшением с уровнями (вместо отдельных урона и скорости)
-var upgrade_sword_level = preload("res://upgrades/data/sword_level.tres")
-var upgrade_throw_axe = preload("res://upgrades/data/throw_axe.tres")
-# Топор, как и меч, прокачивается одним улучшением с уровнями (вместо урона, длительности и количества)
-var upgrade_axe_level = preload("res://upgrades/data/axe_level.tres")
-var upgrade_move_speed = preload("res://upgrades/data/move_speed.tres")
-var upgrade_health = preload("res://upgrades/data/health_regen.tres")
-var upgrade_fireball_abillity = preload("res://upgrades/data/fireball_abillity.tres")
+var all_upgrades: Array[AbillityUpgrade] = []
 
 var current_upgrades = {}
 # Уровни, за которые ещё не выбрано улучшение. Несколько уровней подряд (излишек опыта,
@@ -22,13 +18,42 @@ var is_screen_open := false
 
 
 func _ready():
-	upgrade_pool.add_upgrade(upgrade_sword_level, 20)
-	upgrade_pool.add_upgrade(upgrade_throw_axe, 30)
-	upgrade_pool.add_upgrade(upgrade_move_speed, 20)
-	upgrade_pool.add_upgrade(upgrade_health, 20)
-	upgrade_pool.add_upgrade(upgrade_fireball_abillity, 5)
-	
-	experience_manager.level_up.connect(on_lvlup)
+	all_upgrades = load_upgrades(upgrades_dir)
+	for upgrade in all_upgrades:
+		if upgrade.required_upgrade_id == "":
+			add_to_pool(upgrade)
+
+	if experience_manager != null:
+		experience_manager.level_up.connect(on_lvlup)
+
+
+# Все улучшения из папки, по имени файла — чтобы порядок не зависел от файловой системы.
+# ResourceLoader.list_directory видит ресурсы и в экспортированной игре, где .tres хранятся иначе
+static func load_upgrades(dir: String) -> Array[AbillityUpgrade]:
+	var result: Array[AbillityUpgrade] = []
+	var files := Array(ResourceLoader.list_directory(dir))
+	files.sort()
+	for file: String in files:
+		if file.ends_with("/"):
+			continue
+		var resource = load(dir.path_join(file))
+		if resource is AbillityUpgrade:
+			result.append(resource)
+		else:
+			push_warning("upgrades: %s — не AbillityUpgrade, пропускаю" % file)
+	return result
+
+
+func add_to_pool(upgrade: AbillityUpgrade):
+	if upgrade.weight <= 0 or upgrade_pool.has_upgrade(upgrade):
+		return
+	if upgrade.max_quantity > 0 and get_level(upgrade) >= upgrade.max_quantity:
+		return
+	upgrade_pool.add_upgrade(upgrade, upgrade.weight)
+
+
+func get_level(upgrade: AbillityUpgrade) -> int:
+	return current_upgrades[upgrade.id]["quantity"] if current_upgrades.has(upgrade.id) else 0
 
 
 func apply_upgrade(upgrade: AbillityUpgrade):
@@ -38,36 +63,36 @@ func apply_upgrade(upgrade: AbillityUpgrade):
 			"upgrade": upgrade,
 			"quantity": 1
 		}
-	
+
 	else:
 		current_upgrades[upgrade.id]["quantity"] += 1
-		
-	update_upgrade_pool(upgrade)
+
+	if !has_upgrade:
+		unlock_dependent_upgrades(upgrade)
 	Global.abillity_upgrade_added.emit(upgrade,current_upgrades)
 	if upgrade.max_quantity > 0:
 		var current_quantity = current_upgrades[upgrade.id]["quantity"]
-		if current_quantity == upgrade.max_quantity:
+		if current_quantity >= upgrade.max_quantity:
 			upgrade_pool.remove_upgrade(upgrade)
 
 
-func update_upgrade_pool(chosen_upgrade: AbillityUpgrade):
-	if chosen_upgrade.id == upgrade_throw_axe.id:
-		upgrade_pool.add_upgrade(upgrade_axe_level, 20)
-	elif chosen_upgrade.id == upgrade_fireball_abillity.id:
-		pass
-	
+# Карточки, которые ждали это улучшение (уровни топора ждут сам топор), попадают в пул
+func unlock_dependent_upgrades(taken: AbillityUpgrade):
+	for upgrade in all_upgrades:
+		if upgrade.required_upgrade_id == taken.id:
+			add_to_pool(upgrade)
 
-func pick_upgrades():
-	var chosen_upgrades: Array[AbillityUpgrade]
+
+func pick_upgrades() -> Array[AbillityUpgrade]:
+	var chosen_upgrades: Array[AbillityUpgrade] = []
 	for i in 3:
 		if upgrade_pool.upgrades.size() == chosen_upgrades.size():
 			break
 		var chosen_upgrade = upgrade_pool.pick_upgrade(chosen_upgrades)
-		# Карточка улучшения с уровнями показывает, какой уровень даст выбор
-		var current_level = current_upgrades[chosen_upgrade.id]["quantity"] if current_upgrades.has(chosen_upgrade.id) else 0
-		chosen_upgrade.next_level = current_level + 1
+		if chosen_upgrade == null:
+			break
 		chosen_upgrades.append(chosen_upgrade)
-	
+
 	return chosen_upgrades
 
 
@@ -89,9 +114,13 @@ func open_next_screen():
 		# он ставит игру на паузу, а снять её может только выбор карточки
 		if chosen_upgrades.is_empty():
 			continue
+		# Карточка улучшения с уровнями показывает, какой уровень даст выбор
+		var levels: Array[int] = []
+		for upgrade in chosen_upgrades:
+			levels.append(get_level(upgrade) + 1)
 		var upgrade_screen_instance = upgrade_screen_scene.instantiate() as UpgradeScreen
 		add_child(upgrade_screen_instance)
-		upgrade_screen_instance.set_abillity_upgrades(chosen_upgrades as Array[AbillityUpgrade])
+		upgrade_screen_instance.set_abillity_upgrades(chosen_upgrades, levels)
 		upgrade_screen_instance.upgrade_selected.connect(on_upgrade_selected)
 		upgrade_screen_instance.closed.connect(on_screen_closed)
 		is_screen_open = true

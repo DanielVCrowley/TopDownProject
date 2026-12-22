@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AbillityUpgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://0tws8sqef5o0" path="res://upgrades/abillity_upgrade.gd" id="1_fire"]
+
+[resource]
+script = ExtResource("1_fire")
+id = "fireball_level"
+name = "Fireball"
+max_quantity = 6
+description = "Upgrades the fireball"
+level_descriptions = Array[String](["Fires 2 fireballs
+Damage +10%, cooldown -5%, speed +7%", "Explosion radius +25%
+Damage +10%, cooldown -5%, speed +7%", "Fires 3 fireballs
+Damage +10%, cooldown -5%, speed +7%", "Damage +25%
+Cooldown -5%, speed +7%", "Fires 4 fireballs
+Damage +10%, cooldown -5%, speed +7%", "Explosion radius +25%
+Damage +10%, cooldown -5%, speed +7%"])
+weight = 20
+required_upgrade_id = "fireball_abillity"

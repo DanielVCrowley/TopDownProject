@@ -3,7 +3,7 @@ class_name FireballAbillity
 
 signal explode(position:Vector2)
 
-@export var speed: int = 150
+@export var speed := 150.0
 @export var min_pierce := 2                 # сквозь сколько врагов шар пролетает перед взрывом...
 @export var max_pierce := 3                 # ...случайно от min до max
 @export var pierce_damage_ratio := 0.5      # урон врагу, сквозь которого пролетел, от урона взрыва
@@ -14,6 +14,7 @@ signal explode(position:Vector2)
 @onready var collision_shape_2d = $HitBoxComponent/CollisionShape2D
 
 var direction = Vector2.ZERO
+var explosion_scale := 1.0   # во сколько раз больше взрыв (уровни шара), полёт — обычного размера
 var is_dead = false
 var pierce_left := 0
 var flight_time := 0.0
@@ -59,6 +60,7 @@ func explode_now():
 		return
 	is_dead = true
 	speed = 0
+	scale = Vector2.ONE * explosion_scale
 	explode.emit(global_position)
 	animated_sprite_2d.offset = Vector2(0, -10)   # центр взрыва — там, где летел шар
 	animated_sprite_2d.play("explosion")

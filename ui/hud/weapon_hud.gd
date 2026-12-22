@@ -25,7 +25,7 @@ const WEAPONS := {
 	"fireball": {
 		"icon": preload("res://abilities/fireball/fireball_icon.png"),
 		"unlock_id": "fireball_abillity",
-		"level_id": "",   # у огненного шара пока нет улучшений с уровнями
+		"level_id": "fireball_level",
 	},
 }
 const MAX_LEVEL := 6

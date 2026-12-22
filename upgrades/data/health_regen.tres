@@ -1,6 +1,27 @@
-[gd_resource type="Resource" script_class="AbillityUpgrade" load_steps=2 format=3 uid="uid://buoc3e5xpw8ci"]
+[gd_resource type="Resource" script_class="AbillityUpgrade" load_steps=6 format=3 uid="uid://buoc3e5xpw8ci"]
 
 [ext_resource type="Script" uid="uid://0tws8sqef5o0" path="res://upgrades/abillity_upgrade.gd" id="1_3x0r4"]
+[ext_resource type="Script" uid="uid://dvfwtn6kqd8v6" path="res://upgrades/stat_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="StatEffect_max_health"]
+script = ExtResource("2_effect")
+stat = 3
+amount = 0.1
+levels = Array[int]([1, 4])
+
+[sub_resource type="Resource" id="StatEffect_regen"]
+script = ExtResource("2_effect")
+stat = 4
+amount = 1.0
+is_percent = false
+levels = Array[int]([2, 5])
+
+[sub_resource type="Resource" id="StatEffect_resistance"]
+script = ExtResource("2_effect")
+stat = 5
+amount = 0.1
+is_percent = false
+levels = Array[int]([3, 6])
 
 [resource]
 script = ExtResource("1_3x0r4")
@@ -9,3 +30,5 @@ name = "Health"
 max_quantity = 6
 description = "Upgrades health"
 level_descriptions = Array[String](["Max health +10%", "Health regen +1", "Damage resistance +10%", "Max health +10%", "Health regen +1", "Damage resistance +10%"])
+stat_effects = Array[ExtResource("2_effect")]([SubResource("StatEffect_max_health"), SubResource("StatEffect_regen"), SubResource("StatEffect_resistance")])
+weight = 20
